@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeatherNow — Atmospheric Weather Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sky-grid"></div>
+    <span class="glow glow-amber"></span>
+    <span class="glow glow-teal"></span>
+    <span class="glow glow-indigo"></span>
+  </div>
+
+  <div class="page-wrapper">
+    <!-- Sticky Top Command Header -->
+    <header class="top-nav glass-surface">
+      <a href="#overview" class="brand">
+        <img src="images/sunny.png" alt="WeatherNow logo" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name">WeatherNow</span>
+          <span class="brand-tag">Forecast Studio</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Dashboard sections">
+        <a href="#overview" class="nav-pill active">Overview</a>
+        <a href="#hourly" class="nav-pill">Hourly</a>
+        <a href="#telemetry" class="nav-pill">Metrics</a>
+        <a href="#forecast" class="nav-pill">5-Day</a>
+        <a href="#cities" class="nav-pill">Cities</a>
+        <a href="#settings" class="nav-pill">Settings</a>
+      </nav>
+
+      <div class="header-actions">
+        <form class="search-bar" action="#overview" autocomplete="off">
+          <label for="citySearch" class="sr-only">Search city</label>
+          <input id="citySearch" type="search" placeholder="Search city..." />
+          <button type="submit" class="btn-search">Go</button>
+        </form>
+        <a href="#cities" class="btn-add-city" title="Manage saved cities" aria-label="Manage saved cities">+</a>
+      </div>
+    </header>
+
+    <!-- Main Asymmetric Bento Dashboard -->
+    <main class="bento-layout">
+      <!-- Left Primary Column -->
+      <div class="primary-column">
+        <!-- Hero Overview Card (with High/Low + AQI Pill + Saved City Dots) -->
+        <section id="overview" class="hero-card glass-surface" aria-label="Current weather overview">
+          <div class="hero-top">
+            <div class="location-info">
+              <div class="location-meta-row">
+                <span class="eyebrow-pill">Live Overview · Friday, Dec 11</span>
+                <span class="city-dots" aria-label="Saved locations indicator">
+                  <span class="dot active"></span>
+                  <span class="dot"></span>
+                  <span class="dot"></span>
+                  <span class="dot"></span>
+                </span>
+              </div>
+              <h1>Ahmedabad, India</h1>
+              <p class="weather-summary">Clear Skies · High 30° / Low 17°</p>
+            </div>
+
+            <div class="hero-visual">
+              <div class="sun-aura" aria-hidden="true"></div>
+              <img src="images/sunny.png" alt="Sunny weather" class="hero-icon" />
+            </div>
+          </div>
+
+          <div class="hero-temp-band">
+            <div class="temp-display">
+              <span class="temp-number">28</span>
+              <span class="temp-degree">°C</span>
+            </div>
+
+            <div class="temp-badges">
+              <span class="stat-pill">Real Feel <strong>27°C</strong></span>
+              <span class="stat-pill">Day <strong>30°</strong> · Night <strong>17°</strong></span>
+              <a href="#aqi" class="aqi-pill">
+                <span class="aqi-dot" aria-hidden="true"></span>
+                AQI <strong>103</strong> · Moderate
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Hourly Forecast with Smooth SVG Temperature Curve & Wind Speed Strip -->
+        <section id="hourly" class="panel glass-surface" aria-label="Hourly forecast">
+          <div class="panel-head">
+            <div>
+              <span class="panel-kicker">Today's Curve</span>
+              <h2>Hourly Forecast &amp; Wind</h2>
+            </div>
+            <span class="panel-meta">Next 7 Slots</span>
+          </div>
+
+          <div class="hourly-chart-wrap">
+            <!-- Smooth SVG Temperature Trend Line -->
+            <svg class="hourly-curve" viewBox="0 0 700 58" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="curveStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#fbbf24" />
+                  <stop offset="60%" stop-color="#2dd4bf" />
+                  <stop offset="100%" stop-color="#818cf8" />
+                </linearGradient>
+                <linearGradient id="curveArea" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="rgba(251, 191, 36, 0.24)" />
+                  <stop offset="100%" stop-color="rgba(251, 191, 36, 0)" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M 50 22 C 110 14, 140 16, 150 18 C 200 22, 220 26, 250 26 C 300 28, 320 34, 350 34 C 400 35, 420 40, 450 40 C 500 40, 520 44, 550 44 C 600 44, 620 46, 650 46 L 650 58 L 50 58 Z"
+                fill="url(#curveArea)"
+              />
+              <path
+                d="M 50 22 C 110 14, 140 16, 150 18 C 200 22, 220 26, 250 26 C 300 28, 320 34, 350 34 C 400 35, 420 40, 450 40 C 500 40, 520 44, 550 44 C 600 44, 620 46, 650 46"
+                fill="none"
+                stroke="url(#curveStroke)"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+              <circle cx="50" cy="22" r="5" fill="#fde047" stroke="#090e1c" stroke-width="2" />
+              <circle cx="150" cy="18" r="4" fill="#fbbf24" />
+              <circle cx="250" cy="26" r="4" fill="#5eead4" />
+              <circle cx="350" cy="34" r="4" fill="#2dd4bf" />
+              <circle cx="450" cy="40" r="4" fill="#38bdf8" />
+              <circle cx="550" cy="44" r="4" fill="#818cf8" />
+              <circle cx="650" cy="46" r="4" fill="#a5b4fc" />
+            </svg>
+
+            <div class="hourly-track">
+              <article class="hour-card active">
+                <strong class="hour-temp">28°</strong>
+                <img src="images/sunny.png" alt="Sunny" class="hour-icon" />
+                <span class="hour-wind">8.3 km/h</span>
+                <span class="hour-time">Now</span>
+              </article>
+              <article class="hour-card">
+                <strong class="hour-temp">30°</strong>
+                <img src="images/sunny.png" alt="Sunny" class="hour-icon" />
+                <span class="hour-wind">9.1 km/h</span>
+                <span class="hour-time">02:00 PM</span>
+              </article>
+              <article class="hour-card">
+                <strong class="hour-temp">27°</strong>
+                <img src="images/cloudy.png" alt="Partly cloudy" class="hour-icon" />
+                <span class="hour-wind">7.8 km/h</span>
+                <span class="hour-time">04:00 PM</span>
+              </article>
+              <article class="hour-card">
+                <strong class="hour-temp">24°</strong>
+                <img src="images/cloudy.png" alt="Cloudy" class="hour-icon" />
+                <span class="hour-wind">7.4 km/h</span>
+                <span class="hour-time">06:00 PM</span>
+              </article>
+              <article class="hour-card">
+                <strong class="hour-temp">21°</strong>
+                <img src="images/cloudy.png" alt="Clear evening" class="hour-icon" />
+                <span class="hour-wind">7.4 km/h</span>
+                <span class="hour-time">08:00 PM</span>
+              </article>
+              <article class="hour-card">
+                <strong class="hour-temp">20°</strong>
+                <img src="images/rainy.png" alt="Light drizzle" class="hour-icon" />
+                <span class="hour-wind">8.0 km/h</span>
+                <span class="hour-time">10:00 PM</span>
+              </article>
+              <article class="hour-card">
+                <strong class="hour-temp">19°</strong>
+                <img src="images/cloudy.png" alt="Overcast night" class="hour-icon" />
+                <span class="hour-wind">7.4 km/h</span>
+                <span class="hour-time">12:00 AM</span>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6 Visual Telemetry Gauges Grid (UV, Humidity, Real Feel, Compass, Sunrise, Pressure) -->
+        <section id="telemetry" class="telemetry-grid" aria-label="Atmospheric telemetry gauges">
+          <!-- 1. UV Index Rainbow Arc -->
+          <article class="gauge-card glass-surface">
+            <div class="gauge-info">
+              <span class="gauge-label">UV Index</span>
+              <strong class="gauge-state">Moderate</strong>
+              <span class="gauge-sub">Peak at 01:00 PM</span>
+            </div>
+            <div class="gauge-visual">
+              <svg viewBox="0 0 100 90" class="gauge-svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="uvSpectrum" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#22c55e" />
+                    <stop offset="45%" stop-color="#facc15" />
+                    <stop offset="75%" stop-color="#f97316" />
+                    <stop offset="100%" stop-color="#a855f7" />
+                  </linearGradient>
+                </defs>
+                <path d="M 20 72 A 36 36 0 1 1 80 72" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="7" stroke-linecap="round" />
+                <path d="M 20 72 A 36 36 0 1 1 80 72" fill="none" stroke="url(#uvSpectrum)" stroke-width="7" stroke-linecap="round" />
+                <circle cx="48" cy="14" r="5" fill="#facc15" stroke="#090e1c" stroke-width="2" />
+                <text x="50" y="56" text-anchor="middle" class="svg-center-num">5</text>
+              </svg>
+            </div>
+          </article>
+
+          <!-- 2. Humidity Ring -->
+          <article class="gauge-card glass-surface">
+            <div class="gauge-info">
+              <span class="gauge-label">Humidity</span>
+              <strong class="gauge-state">68%</strong>
+              <span class="gauge-sub">Dew point 15°C</span>
+            </div>
+            <div class="gauge-visual">
+              <svg viewBox="0 0 100 90" class="gauge-svg" aria-hidden="true">
+                <path d="M 22 72 A 36 36 0 1 1 78 72" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="7" stroke-linecap="round" />
+                <path d="M 22 72 A 36 36 0 1 1 82 54" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" />
+                <path d="M 50 32 C 50 32 61 45 61 52 A 11 11 0 1 1 39 52 C 39 45 50 32 50 32 Z" fill="#38bdf8" />
+              </svg>
+            </div>
+          </article>
+
+          <!-- 3. Real Feel Needle Dial -->
+          <article class="gauge-card glass-surface">
+            <div class="gauge-info">
+              <span class="gauge-label">Real Feel</span>
+              <strong class="gauge-state">27°C</strong>
+              <span class="gauge-sub">Similar to actual</span>
+            </div>
+            <div class="gauge-visual">
+              <svg viewBox="0 0 100 90" class="gauge-svg" aria-hidden="true">
+                <path d="M 20 72 A 36 36 0 0 1 38 18" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" />
+                <path d="M 43 16 A 36 36 0 0 1 64 18" fill="none" stroke="#2dd4bf" stroke-width="7" stroke-linecap="round" />
+                <path d="M 69 21 A 36 36 0 0 1 80 72" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" />
+                <line x1="50" y1="52" x2="64" y2="27" stroke="#f8fafc" stroke-width="3" stroke-linecap="round" />
+                <circle cx="50" cy="52" r="5" fill="#090e1c" stroke="#f8fafc" stroke-width="2.5" />
+              </svg>
+            </div>
+          </article>
+
+          <!-- 4. Wind Direction Compass Rose -->
+          <article class="gauge-card glass-surface">
+            <div class="gauge-info">
+              <span class="gauge-label">Northwest</span>
+              <strong class="gauge-state">8.3 km/h</strong>
+              <span class="gauge-sub">Light breeze</span>
+            </div>
+            <div class="gauge-visual">
+              <svg viewBox="0 0 100 90" class="gauge-svg" aria-hidden="true">
+                <circle cx="50" cy="46" r="34" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-dasharray="2 4" />
+                <circle cx="50" cy="46" r="14" fill="rgba(45, 212, 191, 0.16)" stroke="#2dd4bf" stroke-width="1.5" />
+                <text x="50" y="21" text-anchor="middle" class="compass-dir">N</text>
+                <text x="77" y="49" text-anchor="middle" class="compass-dir">E</text>
+                <text x="50" y="77" text-anchor="middle" class="compass-dir">S</text>
+                <text x="23" y="49" text-anchor="middle" class="compass-dir">W</text>
+                <line x1="33" y1="29" x2="66" y2="62" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+                <polygon points="68,64 60,62 66,56" fill="#38bdf8" />
+                <text x="50" y="49" text-anchor="middle" class="compass-unit">km/h</text>
+              </svg>
+            </div>
+          </article>
+
+          <!-- 5. Sunrise & Sunset Horizon Arch -->
+          <article class="gauge-card glass-surface">
+            <div class="gauge-info">
+              <span class="gauge-label">Sunrise</span>
+              <strong class="gauge-state">07:12 AM</strong>
+              <span class="gauge-sub">Sunset · 05:55 PM</span>
+            </div>
+            <div class="gauge-visual">
+              <svg viewBox="0 0 110 90" class="gauge-svg" aria-hidden="true">
+                <line x1="10" y1="62" x2="100" y2="62" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" stroke-dasharray="3 3" />
+                <path d="M 22 62 Q 55 12 88 62" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" />
+                <circle cx="55" cy="37" r="5.5" fill="#fde047" stroke="#090e1c" stroke-width="2" />
+                <text x="22" y="78" text-anchor="middle" class="svg-sub-time">07:12</text>
+                <text x="88" y="78" text-anchor="middle" class="svg-sub-time">17:55</text>
+              </svg>
+            </div>
+          </article>
+
+          <!-- 6. Atmospheric Pressure Barometer -->
+          <article class="gauge-card glass-surface">
+            <div class="gauge-info">
+              <span class="gauge-label">Pressure</span>
+              <strong class="gauge-state">1014 mbar</strong>
+              <span class="gauge-sub">Steady · Normal</span>
+            </div>
+            <div class="gauge-visual">
+              <svg viewBox="0 0 100 90" class="gauge-svg" aria-hidden="true">
+                <path d="M 22 70 A 34 34 0 1 1 78 70" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="7" stroke-linecap="round" />
+                <path d="M 22 70 A 34 34 0 1 1 74 26" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" />
+                <line x1="50" y1="56" x2="50" y2="33" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+                <polyline points="43,40 50,33 57,40" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                <text x="50" y="78" text-anchor="middle" class="svg-sub-time">mbar</text>
+              </svg>
+            </div>
+          </article>
+        </section>
+      </div>
+
+      <!-- Right Secondary Column -->
+      <aside class="secondary-column">
+        <!-- 5-Day Forecast with Current Temp Dot Marker -->
+        <section id="forecast" class="panel glass-surface" aria-label="5-day weather forecast">
+          <div class="panel-head">
+            <div>
+              <span class="panel-kicker">Extended Outlook</span>
+              <h2>5-Day Forecast</h2>
+            </div>
+            <span class="panel-meta">Low / High</span>
+          </div>
+
+          <div class="weekly-list">
+            <article class="week-row">
+              <span class="day-name">Today</span>
+              <div class="day-condition">
+                <img src="images/sunny.png" alt="Sunny" class="row-icon" />
+                <span>Clear</span>
+              </div>
+              <div class="temp-range">
+                <span class="low-val">17°</span>
+                <span class="range-track">
+                  <span class="range-bar bar-today">
+                    <span class="current-marker" title="Current temperature"></span>
+                  </span>
+                </span>
+                <span class="high-val">30°</span>
+              </div>
+            </article>
+
+            <article class="week-row">
+              <span class="day-name">Tomorrow</span>
+              <div class="day-condition">
+                <img src="images/sunny.png" alt="Sunny" class="row-icon" />
+                <span>Sunny</span>
+              </div>
+              <div class="temp-range">
+                <span class="low-val">15°</span>
+                <span class="range-track"><span class="range-bar bar-2"></span></span>
+                <span class="high-val">29°</span>
+              </div>
+            </article>
+
+            <article class="week-row">
+              <span class="day-name">Sun</span>
+              <div class="day-condition">
+                <img src="images/cloudy.png" alt="Partly cloudy" class="row-icon" />
+                <span>Partly Cloudy</span>
+              </div>
+              <div class="temp-range">
+                <span class="low-val">11°</span>
+                <span class="range-track"><span class="range-bar bar-3"></span></span>
+                <span class="high-val">28°</span>
+              </div>
+            </article>
+
+            <article class="week-row">
+              <span class="day-name">Mon</span>
+              <div class="day-condition">
+                <img src="images/rainy.png" alt="Rainy" class="row-icon" />
+                <span>Showers</span>
+              </div>
+              <div class="temp-range">
+                <span class="low-val">14°</span>
+                <span class="range-track"><span class="range-bar bar-4"></span></span>
+                <span class="high-val">25°</span>
+              </div>
+            </article>
+
+            <article class="week-row">
+              <span class="day-name">Tue</span>
+              <div class="day-condition">
+                <img src="images/cloudy.png" alt="Cloudy" class="row-icon" />
+                <span>Breezy</span>
+              </div>
+              <div class="temp-range">
+                <span class="low-val">16°</span>
+                <span class="range-track"><span class="range-bar bar-5"></span></span>
+                <span class="high-val">27°</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Air Quality Index (AQI) Detail Card -->
+        <section id="aqi" class="panel aqi-panel glass-surface" aria-label="Air quality index">
+          <div class="panel-head">
+            <div>
+              <span class="panel-kicker">Air Quality</span>
+              <h2>AQI 103 · Moderate</h2>
+            </div>
+            <span class="aqi-status-chip">Sensitive Groups</span>
+          </div>
+
+          <div class="aqi-scale-wrap">
+            <div class="aqi-bar">
+              <span class="aqi-thumb" style="left: 34%;"></span>
+            </div>
+            <div class="aqi-labels">
+              <span>0 Good</span>
+              <span>100 Moderate</span>
+              <span>200+ Poor</span>
+            </div>
+          </div>
+
+          <div class="pollutant-row">
+            <div class="pollutant-pill">
+              <span>PM2.5</span>
+              <strong>36 µg/m³</strong>
+            </div>
+            <div class="pollutant-pill">
+              <span>PM10</span>
+              <strong>62 µg/m³</strong>
+            </div>
+            <div class="pollutant-pill">
+              <span>O₃</span>
+              <strong>41 µg/m³</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- Saved Cities Watchlist -->
+        <section id="cities" class="panel glass-surface" aria-label="Saved cities">
+          <div class="panel-head">
+            <div>
+              <span class="panel-kicker">Multi-City Watchlist</span>
+              <h2>Saved Locations</h2>
+            </div>
+            <span class="panel-meta">4 Pinned</span>
+          </div>
+
+          <div class="cities-grid">
+            <article class="city-tile active-city">
+              <div class="city-tile-top">
+                <div>
+                  <h3>Ahmedabad</h3>
+                  <span>Clear</span>
+                </div>
+                <img src="images/sunny.png" alt="Sunny" class="city-icon" />
+              </div>
+              <strong class="city-temp">28°C</strong>
+            </article>
+
+            <article class="city-tile">
+              <div class="city-tile-top">
+                <div>
+                  <h3>Kherva</h3>
+                  <span>Clear · 17°/30°</span>
+                </div>
+                <img src="images/sunny.png" alt="Sunny" class="city-icon" />
+              </div>
+              <strong class="city-temp">21°C</strong>
+            </article>
+
+            <article class="city-tile">
+              <div class="city-tile-top">
+                <div>
+                  <h3>Mumbai</h3>
+                  <span>Rainy</span>
+                </div>
+                <img src="images/rainy.png" alt="Rainy" class="city-icon" />
+              </div>
+              <strong class="city-temp">26°C</strong>
+            </article>
+
+            <article class="city-tile">
+              <div class="city-tile-top">
+                <div>
+                  <h3>London</h3>
+                  <span>Cloudy</span>
+                </div>
+                <img src="images/cloudy.png" alt="Cloudy" class="city-icon" />
+              </div>
+              <strong class="city-temp">13°C</strong>
+            </article>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Bottom Preferences Grid -->
+    <section id="settings" class="settings-panel glass-surface" aria-label="Dashboard preferences">
+      <div class="panel-head">
+        <div>
+          <span class="panel-kicker">Personalize</span>
+          <h2>Dashboard Settings</h2>
+        </div>
+        <span class="panel-meta">Week 1 UI Layout</span>
+      </div>
+
+      <div class="prefs-grid">
+        <div class="pref-card">
+          <label for="tempUnitSelect" class="pref-title">Temperature Unit</label>
+          <p class="pref-desc">Display temperatures in °C or °F</p>
+          <select id="tempUnitSelect" class="pref-select">
+            <option value="C" selected>Celsius (°C)</option>
+            <option value="F">Fahrenheit (°F)</option>
+          </select>
+        </div>
+
+        <div class="pref-card">
+          <label for="windUnitSelect" class="pref-title">Wind Speed Unit</label>
+          <p class="pref-desc">Speed unit across hourly &amp; compass</p>
+          <select id="windUnitSelect" class="pref-select">
+            <option value="kmh" selected>km/h</option>
+            <option value="mph">mph</option>
+            <option value="ms">m/s</option>
+          </select>
+        </div>
+
+        <div class="pref-card">
+          <label for="clockSelect" class="pref-title">Time Format</label>
+          <p class="pref-desc">Hourly &amp; sunrise/sunset format</p>
+          <select id="clockSelect" class="pref-select">
+            <option value="12h" selected>12-Hour (AM/PM)</option>
+            <option value="24h">24-Hour</option>
+          </select>
+        </div>
+
+        <div class="pref-card">
+          <span class="pref-title">Weather Alerts</span>
+          <p class="pref-desc">AQI &amp; severe weather notifications</p>
+          <span class="status-badge">Planned for Week 2</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>WeatherNow · Atmospheric Forecast Dashboard</span>
+      <span>Week 1 — HTML &amp; CSS Design</span>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
