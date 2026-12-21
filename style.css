@@ -248,7 +248,8 @@ body {
   transform: translateY(-1px);
 }
 
-.btn-add-city {
+.btn-add-city,
+.btn-icon-action {
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -258,15 +259,54 @@ body {
   color: var(--text-main);
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.14);
+  font: inherit;
   font-size: 1.25rem;
   line-height: 1;
+  cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 0.2s ease, transform 0.15s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, color 0.2s ease;
 }
 
-.btn-add-city:hover {
+.btn-add-city:hover,
+.btn-icon-action:hover {
   background: rgba(255, 255, 255, 0.18);
   transform: translateY(-1px);
+}
+
+.btn-add-city.is-saved {
+  background: var(--teal-soft);
+  border-color: rgba(45, 212, 191, 0.45);
+  color: #99f6e4;
+}
+
+.status-banner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(45, 212, 191, 0.12);
+  border: 1px solid rgba(45, 212, 191, 0.3);
+  color: #ccfbf1;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.status-banner.is-visible {
+  display: flex;
+}
+
+.status-banner.is-warning {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.36);
+  color: #fde68a;
+}
+
+.status-banner.is-error {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.38);
+  color: #fecaca;
 }
 
 /* Main Bento 2-Column Layout */
@@ -459,6 +499,28 @@ body {
 .aqi-pill:hover {
   transform: translateY(-1px);
   background: rgba(245, 158, 11, 0.24);
+}
+
+.aqi-pill.aqi-good {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.36);
+  color: #bbf7d0;
+}
+
+.aqi-pill.aqi-good .aqi-dot {
+  background: #4ade80;
+  box-shadow: 0 0 10px rgba(74, 222, 128, 0.8);
+}
+
+.aqi-pill.aqi-poor {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #fecaca;
+}
+
+.aqi-pill.aqi-poor .aqi-dot {
+  background: #f87171;
+  box-shadow: 0 0 10px rgba(248, 113, 113, 0.8);
 }
 
 .aqi-dot {
@@ -768,6 +830,18 @@ body {
   border-radius: 999px;
 }
 
+.aqi-status-chip.aqi-good {
+  color: #bbf7d0;
+  background: rgba(34, 197, 94, 0.18);
+  border-color: rgba(34, 197, 94, 0.36);
+}
+
+.aqi-status-chip.aqi-poor {
+  color: #fecaca;
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.38);
+}
+
 .aqi-scale-wrap {
   display: flex;
   flex-direction: column;
@@ -833,7 +907,25 @@ body {
   gap: 12px;
 }
 
+body[data-weather="cloudy"] .hero-card {
+  background: linear-gradient(145deg, rgba(148, 163, 184, 0.14) 0%, rgba(255, 255, 255, 0.05) 52%, rgba(56, 189, 248, 0.09) 100%);
+}
+
+body[data-weather="cloudy"] .sun-aura {
+  background: radial-gradient(circle, rgba(186, 230, 253, 0.32) 0%, rgba(148, 163, 184, 0.14) 55%, transparent 75%);
+}
+
+body[data-weather="rainy"] .hero-card {
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.14) 0%, rgba(255, 255, 255, 0.04) 52%, rgba(99, 102, 241, 0.14) 100%);
+}
+
+body[data-weather="rainy"] .sun-aura {
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.35) 0%, rgba(99, 102, 241, 0.18) 58%, transparent 76%);
+}
+
 .city-tile {
+  position: relative;
+  cursor: pointer;
   background: rgba(255, 255, 255, 0.045);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--radius-lg);
@@ -842,7 +934,39 @@ body {
   flex-direction: column;
   justify-content: space-between;
   gap: 12px;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.city-remove-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(15, 23, 42, 0.72);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+.city-tile:hover .city-remove-btn,
+.city-tile:focus-within .city-remove-btn {
+  opacity: 1;
+}
+
+.city-remove-btn:hover {
+  background: rgba(239, 68, 68, 0.32);
+  color: #fecaca;
 }
 
 .city-tile:hover {
@@ -922,20 +1046,6 @@ body {
   font: inherit;
   font-size: 0.86rem;
   cursor: pointer;
-}
-
-.status-badge {
-  margin-top: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: rgba(129, 140, 248, 0.16);
-  border: 1px solid rgba(129, 140, 248, 0.3);
-  color: #c7d2fe;
-  font-size: 0.82rem;
-  font-weight: 600;
 }
 
 /* Footer */

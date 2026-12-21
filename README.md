@@ -1,6 +1,6 @@
 # WeatherNow-City-Weather-Dashboard
 
-A responsive city weather dashboard built using HTML, CSS, and JavaScript with the free Open-Meteo API. Search any city to view current weather conditions, temperature, humidity, wind speed, and a weather forecast. Includes saved favourite cities and a mobile-friendly design.
+A responsive city weather dashboard built using HTML, CSS, and JavaScript with the free Open-Meteo API. Search any city to view current weather conditions, temperature, humidity, wind speed, air quality, and a 5-day weather forecast. Includes saved favourite cities and a mobile-friendly design.
 
 ## Project Structure
 
@@ -19,26 +19,30 @@ WeatherNow/
 └── README.md
 ```
 
-## Dashboard Facilities (Week 1)
+## Dashboard Facilities
 
-- **Top Command Bar**: Brand mark, section navigation pills, city search bar, and quick add/manage cities button (`+`).
-- **Hero Overview**: Location indicator dots, current temperature, high/low summary, Real Feel pill, and live **AQI badge**.
-- **Hourly Forecast & Wind Strip**: SVG temperature trend curve paired with hourly temperatures, 3D icons, wind speeds (`km/h`), and timestamps.
-- **6 Visual Telemetry Gauges**:
-  - **UV Index** spectrum arc gauge
-  - **Humidity** circular progress ring
-  - **Real Feel** dial gauge with needle
-  - **Wind Direction & Speed** compass rose (`N / E / S / W`)
-  - **Sunrise & Sunset** horizon sun path arc
-  - **Atmospheric Pressure** barometer gauge (`mbar`)
-- **5-Day Forecast**: Low/high temperature range bars with a current-temperature dot marker on Today's bar.
-- **Air Quality (AQI) Panel**: AQI scale indicator bar and pollutant chips (`PM2.5`, `PM10`, `O₃`).
-- **Saved Locations & Settings**: Multi-city tiles (`Ahmedabad`, `Kherva`, `Mumbai`, `London`) and preference controls.
+- **Top Command Bar**: City search, geolocation detect button, saved-city `+` toggle, and section navigation pills.
+- **Hero Overview**: Dynamic city & date display, weather icon, temperature, Real Feel, Day/Night range, and clickable **AQI badge**.
+- **Hourly Forecast & Wind Curve**: Dynamically generated SVG temperature trend curve paired with hourly wind speeds and formatted timestamps.
+- **6 Dynamic SVG Telemetry Gauges**:
+  - **UV Index** spectrum arc & dot position
+  - **Humidity** dynamic arc & calculated dew point
+  - **Real Feel** dial needle rotation
+  - **Wind Direction & Speed** rotating compass rose (`N / E / S / W`)
+  - **Sunrise & Sunset** horizon solar progress marker
+  - **Atmospheric Pressure** barometer arc & trend arrow
+- **5-Day Forecast**: Dynamic low/high temperature range bars with a current-temperature marker on Today's bar.
+- **Air Quality (AQI) Panel**: Live US AQI indicator bar plus `PM2.5`, `PM10`, and `O₃` values.
+- **Saved Locations & Live Preferences**: Interactive pinned cities (`localStorage` persisted) and live unit/clock/advisory controls (`°C`/`°F`, `km/h`/`mph`/`m/s`, `12h`/`24h`).
 
-## Week 1 Progress
+## Progress
 
+### Week 1
 - [x] Create project folder and files
 - [x] Build HTML structure (`index.html`)
 - [x] Design dashboard with CSS (`style.css`)
 
-> `script.js` remains a Week 1 starter placeholder for interactive JavaScript functionality in upcoming weeks.
+### Week 2
+- [x] Rendering weather data with JavaScript (`script.js`)
+- [x] Live Open-Meteo Forecast & Air Quality API integration with offline sample fallback
+- [x] Dynamic SVG telemetry gauges, hourly curve, 5-day range bars, saved cities, and persistent settings

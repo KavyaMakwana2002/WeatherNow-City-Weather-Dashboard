@@ -35,54 +35,63 @@
       </nav>
 
       <div class="header-actions">
-        <form class="search-bar" action="#overview" autocomplete="off">
+        <form id="searchForm" class="search-bar" autocomplete="off">
           <label for="citySearch" class="sr-only">Search city</label>
           <input id="citySearch" type="search" placeholder="Search city..." />
-          <button type="submit" class="btn-search">Go</button>
+          <button type="submit" id="searchBtn" class="btn-search">Go</button>
         </form>
-        <a href="#cities" class="btn-add-city" title="Manage saved cities" aria-label="Manage saved cities">+</a>
+        <button type="button" id="locateBtn" class="btn-icon-action" title="Use current location" aria-label="Use current location">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+            <circle cx="12" cy="12" r="7"></circle>
+          </svg>
+        </button>
+        <button type="button" id="addCityBtn" class="btn-add-city" title="Save current city to watchlist" aria-label="Save current city">+</button>
       </div>
     </header>
+
+    <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
     <!-- Main Asymmetric Bento Dashboard -->
     <main class="bento-layout">
       <!-- Left Primary Column -->
       <div class="primary-column">
-        <!-- Hero Overview Card (with High/Low + AQI Pill + Saved City Dots) -->
+        <!-- Hero Overview Card -->
         <section id="overview" class="hero-card glass-surface" aria-label="Current weather overview">
           <div class="hero-top">
             <div class="location-info">
               <div class="location-meta-row">
-                <span class="eyebrow-pill">Live Overview · Friday, Dec 11</span>
-                <span class="city-dots" aria-label="Saved locations indicator">
+                <span id="heroDate" class="eyebrow-pill">Live Overview · Friday, Dec 11</span>
+                <span id="cityDots" class="city-dots" aria-label="Saved locations indicator">
                   <span class="dot active"></span>
                   <span class="dot"></span>
                   <span class="dot"></span>
                   <span class="dot"></span>
                 </span>
               </div>
-              <h1>Ahmedabad, India</h1>
-              <p class="weather-summary">Clear Skies · High 30° / Low 17°</p>
+              <h1 id="heroCity">Ahmedabad, India</h1>
+              <p id="heroSummary" class="weather-summary">Clear Skies · High 30° / Low 17°</p>
             </div>
 
             <div class="hero-visual">
               <div class="sun-aura" aria-hidden="true"></div>
-              <img src="images/sunny.png" alt="Sunny weather" class="hero-icon" />
+              <img id="heroIcon" src="images/sunny.png" alt="Sunny weather" class="hero-icon" />
             </div>
           </div>
 
           <div class="hero-temp-band">
             <div class="temp-display">
-              <span class="temp-number">28</span>
-              <span class="temp-degree">°C</span>
+              <span id="heroTemp" class="temp-number">28</span>
+              <span id="heroUnit" class="temp-degree">°C</span>
             </div>
 
             <div class="temp-badges">
-              <span class="stat-pill">Real Feel <strong>27°C</strong></span>
-              <span class="stat-pill">Day <strong>30°</strong> · Night <strong>17°</strong></span>
-              <a href="#aqi" class="aqi-pill">
+              <span class="stat-pill">Real Feel <strong id="heroRealFeel">27°C</strong></span>
+              <span class="stat-pill">Day <strong id="heroDayTemp">30°</strong> · Night <strong id="heroNightTemp">17°</strong></span>
+              <a href="#aqi" id="heroAqiPill" class="aqi-pill">
                 <span class="aqi-dot" aria-hidden="true"></span>
-                AQI <strong>103</strong> · Moderate
+                AQI <strong id="heroAqiValue">103</strong> · <span id="heroAqiLabel">Moderate</span>
               </a>
             </div>
           </div>
@@ -95,12 +104,11 @@
               <span class="panel-kicker">Today's Curve</span>
               <h2>Hourly Forecast &amp; Wind</h2>
             </div>
-            <span class="panel-meta">Next 7 Slots</span>
+            <span id="hourlyMeta" class="panel-meta">Next 7 Slots</span>
           </div>
 
           <div class="hourly-chart-wrap">
-            <!-- Smooth SVG Temperature Trend Line -->
-            <svg class="hourly-curve" viewBox="0 0 700 58" preserveAspectRatio="none" aria-hidden="true">
+            <svg id="hourlyCurveSvg" class="hourly-curve" viewBox="0 0 700 58" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="curveStroke" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stop-color="#fbbf24" />
@@ -113,26 +121,30 @@
                 </linearGradient>
               </defs>
               <path
+                id="hourlyAreaPath"
                 d="M 50 22 C 110 14, 140 16, 150 18 C 200 22, 220 26, 250 26 C 300 28, 320 34, 350 34 C 400 35, 420 40, 450 40 C 500 40, 520 44, 550 44 C 600 44, 620 46, 650 46 L 650 58 L 50 58 Z"
                 fill="url(#curveArea)"
               />
               <path
+                id="hourlyLinePath"
                 d="M 50 22 C 110 14, 140 16, 150 18 C 200 22, 220 26, 250 26 C 300 28, 320 34, 350 34 C 400 35, 420 40, 450 40 C 500 40, 520 44, 550 44 C 600 44, 620 46, 650 46"
                 fill="none"
                 stroke="url(#curveStroke)"
                 stroke-width="3"
                 stroke-linecap="round"
               />
-              <circle cx="50" cy="22" r="5" fill="#fde047" stroke="#090e1c" stroke-width="2" />
-              <circle cx="150" cy="18" r="4" fill="#fbbf24" />
-              <circle cx="250" cy="26" r="4" fill="#5eead4" />
-              <circle cx="350" cy="34" r="4" fill="#2dd4bf" />
-              <circle cx="450" cy="40" r="4" fill="#38bdf8" />
-              <circle cx="550" cy="44" r="4" fill="#818cf8" />
-              <circle cx="650" cy="46" r="4" fill="#a5b4fc" />
+              <g id="hourlyDotsGroup">
+                <circle cx="50" cy="22" r="5" fill="#fde047" stroke="#090e1c" stroke-width="2" />
+                <circle cx="150" cy="18" r="4" fill="#fbbf24" />
+                <circle cx="250" cy="26" r="4" fill="#5eead4" />
+                <circle cx="350" cy="34" r="4" fill="#2dd4bf" />
+                <circle cx="450" cy="40" r="4" fill="#38bdf8" />
+                <circle cx="550" cy="44" r="4" fill="#818cf8" />
+                <circle cx="650" cy="46" r="4" fill="#a5b4fc" />
+              </g>
             </svg>
 
-            <div class="hourly-track">
+            <div id="hourlyTrack" class="hourly-track">
               <article class="hour-card active">
                 <strong class="hour-temp">28°</strong>
                 <img src="images/sunny.png" alt="Sunny" class="hour-icon" />
@@ -179,14 +191,14 @@
           </div>
         </section>
 
-        <!-- 6 Visual Telemetry Gauges Grid (UV, Humidity, Real Feel, Compass, Sunrise, Pressure) -->
+        <!-- 6 Visual Telemetry Gauges Grid -->
         <section id="telemetry" class="telemetry-grid" aria-label="Atmospheric telemetry gauges">
           <!-- 1. UV Index Rainbow Arc -->
           <article class="gauge-card glass-surface">
             <div class="gauge-info">
               <span class="gauge-label">UV Index</span>
-              <strong class="gauge-state">Moderate</strong>
-              <span class="gauge-sub">Peak at 01:00 PM</span>
+              <strong id="uvState" class="gauge-state">Moderate</strong>
+              <span id="uvSub" class="gauge-sub">Peak UV 5 today</span>
             </div>
             <div class="gauge-visual">
               <svg viewBox="0 0 100 90" class="gauge-svg" aria-hidden="true">
@@ -199,9 +211,9 @@
                   </linearGradient>
                 </defs>
                 <path d="M 20 72 A 36 36 0 1 1 80 72" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="7" stroke-linecap="round" />
-                <path d="M 20 72 A 36 36 0 1 1 80 72" fill="none" stroke="url(#uvSpectrum)" stroke-width="7" stroke-linecap="round" />
-                <circle cx="48" cy="14" r="5" fill="#facc15" stroke="#090e1c" stroke-width="2" />
-                <text x="50" y="56" text-anchor="middle" class="svg-center-num">5</text>
+                <path id="uvArcPath" d="M 20 72 A 36 36 0 1 1 80 72" fill="none" stroke="url(#uvSpectrum)" stroke-width="7" stroke-linecap="round" />
+                <circle id="uvDot" cx="48" cy="14" r="5" fill="#facc15" stroke="#090e1c" stroke-width="2" />
+                <text id="uvCenterNum" x="50" y="56" text-anchor="middle" class="svg-center-num">5</text>
               </svg>
             </div>
           </article>
@@ -210,13 +222,13 @@
           <article class="gauge-card glass-surface">
             <div class="gauge-info">
               <span class="gauge-label">Humidity</span>
-              <strong class="gauge-state">68%</strong>
-              <span class="gauge-sub">Dew point 15°C</span>
+              <strong id="humidityState" class="gauge-state">68%</strong>
+              <span id="humiditySub" class="gauge-sub">Dew point 15°C</span>
             </div>
             <div class="gauge-visual">
               <svg viewBox="0 0 100 90" class="gauge-svg" aria-hidden="true">
                 <path d="M 22 72 A 36 36 0 1 1 78 72" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="7" stroke-linecap="round" />
-                <path d="M 22 72 A 36 36 0 1 1 82 54" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" />
+                <path id="humidityArcPath" d="M 22 72 A 36 36 0 1 1 82 54" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" />
                 <path d="M 50 32 C 50 32 61 45 61 52 A 11 11 0 1 1 39 52 C 39 45 50 32 50 32 Z" fill="#38bdf8" />
               </svg>
             </div>
@@ -226,15 +238,17 @@
           <article class="gauge-card glass-surface">
             <div class="gauge-info">
               <span class="gauge-label">Real Feel</span>
-              <strong class="gauge-state">27°C</strong>
-              <span class="gauge-sub">Similar to actual</span>
+              <strong id="realFeelState" class="gauge-state">27°C</strong>
+              <span id="realFeelSub" class="gauge-sub">Similar to actual</span>
             </div>
             <div class="gauge-visual">
               <svg viewBox="0 0 100 90" class="gauge-svg" aria-hidden="true">
                 <path d="M 20 72 A 36 36 0 0 1 38 18" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" />
                 <path d="M 43 16 A 36 36 0 0 1 64 18" fill="none" stroke="#2dd4bf" stroke-width="7" stroke-linecap="round" />
                 <path d="M 69 21 A 36 36 0 0 1 80 72" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" />
-                <line x1="50" y1="52" x2="64" y2="27" stroke="#f8fafc" stroke-width="3" stroke-linecap="round" />
+                <g id="realFeelNeedle" transform="rotate(24 50 52)">
+                  <line x1="50" y1="52" x2="50" y2="23" stroke="#f8fafc" stroke-width="3" stroke-linecap="round" />
+                </g>
                 <circle cx="50" cy="52" r="5" fill="#090e1c" stroke="#f8fafc" stroke-width="2.5" />
               </svg>
             </div>
@@ -243,9 +257,9 @@
           <!-- 4. Wind Direction Compass Rose -->
           <article class="gauge-card glass-surface">
             <div class="gauge-info">
-              <span class="gauge-label">Northwest</span>
-              <strong class="gauge-state">8.3 km/h</strong>
-              <span class="gauge-sub">Light breeze</span>
+              <span id="windDirLabel" class="gauge-label">Northwest</span>
+              <strong id="windSpeedState" class="gauge-state">8.3 km/h</strong>
+              <span id="windBeaufortSub" class="gauge-sub">Light breeze</span>
             </div>
             <div class="gauge-visual">
               <svg viewBox="0 0 100 90" class="gauge-svg" aria-hidden="true">
@@ -255,9 +269,11 @@
                 <text x="77" y="49" text-anchor="middle" class="compass-dir">E</text>
                 <text x="50" y="77" text-anchor="middle" class="compass-dir">S</text>
                 <text x="23" y="49" text-anchor="middle" class="compass-dir">W</text>
-                <line x1="33" y1="29" x2="66" y2="62" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
-                <polygon points="68,64 60,62 66,56" fill="#38bdf8" />
-                <text x="50" y="49" text-anchor="middle" class="compass-unit">km/h</text>
+                <g id="windCompassArrow" transform="rotate(135 50 46)">
+                  <line x1="50" y1="68" x2="50" y2="23" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+                  <polygon points="50,18 45,27 55,27" fill="#38bdf8" />
+                </g>
+                <text id="windCompassUnit" x="50" y="49" text-anchor="middle" class="compass-unit">km/h</text>
               </svg>
             </div>
           </article>
@@ -266,16 +282,16 @@
           <article class="gauge-card glass-surface">
             <div class="gauge-info">
               <span class="gauge-label">Sunrise</span>
-              <strong class="gauge-state">07:12 AM</strong>
-              <span class="gauge-sub">Sunset · 05:55 PM</span>
+              <strong id="sunriseState" class="gauge-state">07:12 AM</strong>
+              <span id="sunsetSub" class="gauge-sub">Sunset · 05:55 PM</span>
             </div>
             <div class="gauge-visual">
               <svg viewBox="0 0 110 90" class="gauge-svg" aria-hidden="true">
                 <line x1="10" y1="62" x2="100" y2="62" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" stroke-dasharray="3 3" />
                 <path d="M 22 62 Q 55 12 88 62" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" />
-                <circle cx="55" cy="37" r="5.5" fill="#fde047" stroke="#090e1c" stroke-width="2" />
-                <text x="22" y="78" text-anchor="middle" class="svg-sub-time">07:12</text>
-                <text x="88" y="78" text-anchor="middle" class="svg-sub-time">17:55</text>
+                <circle id="sunPathMarker" cx="55" cy="37" r="5.5" fill="#fde047" stroke="#090e1c" stroke-width="2" />
+                <text id="svgSunriseTime" x="22" y="78" text-anchor="middle" class="svg-sub-time">07:12</text>
+                <text id="svgSunsetTime" x="88" y="78" text-anchor="middle" class="svg-sub-time">17:55</text>
               </svg>
             </div>
           </article>
@@ -284,15 +300,17 @@
           <article class="gauge-card glass-surface">
             <div class="gauge-info">
               <span class="gauge-label">Pressure</span>
-              <strong class="gauge-state">1014 mbar</strong>
-              <span class="gauge-sub">Steady · Normal</span>
+              <strong id="pressureState" class="gauge-state">1014 mbar</strong>
+              <span id="pressureSub" class="gauge-sub">Steady · Normal</span>
             </div>
             <div class="gauge-visual">
               <svg viewBox="0 0 100 90" class="gauge-svg" aria-hidden="true">
                 <path d="M 22 70 A 34 34 0 1 1 78 70" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="7" stroke-linecap="round" />
-                <path d="M 22 70 A 34 34 0 1 1 74 26" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" />
-                <line x1="50" y1="56" x2="50" y2="33" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
-                <polyline points="43,40 50,33 57,40" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                <path id="pressureArcPath" d="M 22 70 A 34 34 0 1 1 74 26" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" />
+                <g id="pressureTrendArrow">
+                  <line x1="50" y1="56" x2="50" y2="33" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+                  <polyline points="43,40 50,33 57,40" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
                 <text x="50" y="78" text-anchor="middle" class="svg-sub-time">mbar</text>
               </svg>
             </div>
@@ -312,7 +330,7 @@
             <span class="panel-meta">Low / High</span>
           </div>
 
-          <div class="weekly-list">
+          <div id="forecastList" class="weekly-list">
             <article class="week-row">
               <span class="day-name">Today</span>
               <div class="day-condition">
@@ -389,14 +407,14 @@
           <div class="panel-head">
             <div>
               <span class="panel-kicker">Air Quality</span>
-              <h2>AQI 103 · Moderate</h2>
+              <h2 id="aqiHeading">AQI 103 · Moderate</h2>
             </div>
-            <span class="aqi-status-chip">Sensitive Groups</span>
+            <span id="aqiChip" class="aqi-status-chip">Sensitive Groups</span>
           </div>
 
           <div class="aqi-scale-wrap">
             <div class="aqi-bar">
-              <span class="aqi-thumb" style="left: 34%;"></span>
+              <span id="aqiThumb" class="aqi-thumb" style="left: 34%;"></span>
             </div>
             <div class="aqi-labels">
               <span>0 Good</span>
@@ -408,15 +426,15 @@
           <div class="pollutant-row">
             <div class="pollutant-pill">
               <span>PM2.5</span>
-              <strong>36 µg/m³</strong>
+              <strong id="pm25Val">36 µg/m³</strong>
             </div>
             <div class="pollutant-pill">
               <span>PM10</span>
-              <strong>62 µg/m³</strong>
+              <strong id="pm10Val">62 µg/m³</strong>
             </div>
             <div class="pollutant-pill">
               <span>O₃</span>
-              <strong>41 µg/m³</strong>
+              <strong id="o3Val">41 µg/m³</strong>
             </div>
           </div>
         </section>
@@ -428,10 +446,10 @@
               <span class="panel-kicker">Multi-City Watchlist</span>
               <h2>Saved Locations</h2>
             </div>
-            <span class="panel-meta">4 Pinned</span>
+            <span id="citiesCount" class="panel-meta">4 Pinned</span>
           </div>
 
-          <div class="cities-grid">
+          <div id="citiesGrid" class="cities-grid">
             <article class="city-tile active-city">
               <div class="city-tile-top">
                 <div>
@@ -487,7 +505,7 @@
           <span class="panel-kicker">Personalize</span>
           <h2>Dashboard Settings</h2>
         </div>
-        <span class="panel-meta">Week 1 UI Layout</span>
+        <span class="panel-meta">Live Preferences</span>
       </div>
 
       <div class="prefs-grid">
@@ -520,16 +538,19 @@
         </div>
 
         <div class="pref-card">
-          <span class="pref-title">Weather Alerts</span>
-          <p class="pref-desc">AQI &amp; severe weather notifications</p>
-          <span class="status-badge">Planned for Week 2</span>
+          <label for="alertsSelect" class="pref-title">Weather Alerts</label>
+          <p class="pref-desc">Show AQI &amp; rain advisories in banner</p>
+          <select id="alertsSelect" class="pref-select">
+            <option value="on" selected>Enabled</option>
+            <option value="off">Muted</option>
+          </select>
         </div>
       </div>
     </section>
 
     <footer class="site-footer">
       <span>WeatherNow · Atmospheric Forecast Dashboard</span>
-      <span>Week 1 — HTML &amp; CSS Design</span>
+      <span>Week 2 — Dynamic Weather Rendering</span>
     </footer>
   </div>
 
