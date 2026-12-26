@@ -1,6 +1,12 @@
 "use strict";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+const OPEN_METEO_URLS = {
+  forecast: "https://api.open-meteo.com/v1/forecast",
+  airQuality: "https://air-quality-api.open-meteo.com/v1/air-quality",
+  geocoding: "https://geocoding-api.open-meteo.com/v1/search"
+};
+
 const STORAGE_KEYS = {
   prefs: "weathernow_prefs_v1",
   cities: "weathernow_saved_cities_v1"
@@ -25,8 +31,11 @@ const SAMPLE_CITIES = {
     lowC: 17,
     type: "sunny",
     condition: "Clear Skies",
+    isDay: 1,
     uv: 5,
+    uvMax: 6,
     humidity: 68,
+    dewPointC: 15,
     windKmh: 8.3,
     windDeg: 315,
     sunrise: "07:12",
@@ -36,14 +45,16 @@ const SAMPLE_CITIES = {
     pm25: 36,
     pm10: 62,
     o3: 41,
+    isLive: false,
+    observedIso: null,
     hourly: [
-      { label: "Now", hour24: 13, tempC: 28, windKmh: 8.3, type: "sunny" },
-      { label: "14:00", hour24: 14, tempC: 30, windKmh: 9.1, type: "sunny" },
-      { label: "16:00", hour24: 16, tempC: 27, windKmh: 7.8, type: "cloudy" },
-      { label: "18:00", hour24: 18, tempC: 24, windKmh: 7.4, type: "cloudy" },
-      { label: "20:00", hour24: 20, tempC: 21, windKmh: 7.4, type: "cloudy" },
-      { label: "22:00", hour24: 22, tempC: 20, windKmh: 8.0, type: "rainy" },
-      { label: "00:00", hour24: 0, tempC: 19, windKmh: 7.4, type: "cloudy" }
+      { label: "Now", hour24: 13, tempC: 28, windKmh: 8.3, precipProb: 0, type: "sunny" },
+      { label: "14:00", hour24: 14, tempC: 30, windKmh: 9.1, precipProb: 0, type: "sunny" },
+      { label: "16:00", hour24: 16, tempC: 27, windKmh: 7.8, precipProb: 5, type: "cloudy" },
+      { label: "18:00", hour24: 18, tempC: 24, windKmh: 7.4, precipProb: 10, type: "cloudy" },
+      { label: "20:00", hour24: 20, tempC: 21, windKmh: 7.4, precipProb: 15, type: "cloudy" },
+      { label: "22:00", hour24: 22, tempC: 20, windKmh: 8.0, precipProb: 35, type: "rainy" },
+      { label: "00:00", hour24: 0, tempC: 19, windKmh: 7.4, precipProb: 15, type: "cloudy" }
     ],
     forecast: [
       { day: "Today", type: "sunny", condition: "Clear", lowC: 17, highC: 30 },
@@ -65,8 +76,11 @@ const SAMPLE_CITIES = {
     lowC: 17,
     type: "sunny",
     condition: "Clear",
+    isDay: 1,
     uv: 0,
+    uvMax: 5,
     humidity: 84,
+    dewPointC: 18,
     windKmh: 8.3,
     windDeg: 315,
     sunrise: "07:12",
@@ -76,14 +90,16 @@ const SAMPLE_CITIES = {
     pm25: 38,
     pm10: 65,
     o3: 39,
+    isLive: false,
+    observedIso: null,
     hourly: [
-      { label: "Now", hour24: 23, tempC: 21, windKmh: 8.3, type: "sunny" },
-      { label: "00:00", hour24: 0, tempC: 20, windKmh: 7.4, type: "cloudy" },
-      { label: "01:00", hour24: 1, tempC: 20, windKmh: 7.4, type: "cloudy" },
-      { label: "02:00", hour24: 2, tempC: 20, windKmh: 7.4, type: "cloudy" },
-      { label: "03:00", hour24: 3, tempC: 19, windKmh: 7.4, type: "cloudy" },
-      { label: "04:00", hour24: 4, tempC: 19, windKmh: 7.4, type: "cloudy" },
-      { label: "05:00", hour24: 5, tempC: 19, windKmh: 7.4, type: "cloudy" }
+      { label: "Now", hour24: 23, tempC: 21, windKmh: 8.3, precipProb: 0, type: "sunny" },
+      { label: "00:00", hour24: 0, tempC: 20, windKmh: 7.4, precipProb: 0, type: "cloudy" },
+      { label: "01:00", hour24: 1, tempC: 20, windKmh: 7.4, precipProb: 5, type: "cloudy" },
+      { label: "02:00", hour24: 2, tempC: 20, windKmh: 7.4, precipProb: 5, type: "cloudy" },
+      { label: "03:00", hour24: 3, tempC: 19, windKmh: 7.4, precipProb: 10, type: "cloudy" },
+      { label: "04:00", hour24: 4, tempC: 19, windKmh: 7.4, precipProb: 10, type: "cloudy" },
+      { label: "05:00", hour24: 5, tempC: 19, windKmh: 7.4, precipProb: 5, type: "cloudy" }
     ],
     forecast: [
       { day: "Today", type: "sunny", condition: "Clear", lowC: 17, highC: 30 },
@@ -105,8 +121,11 @@ const SAMPLE_CITIES = {
     lowC: 23,
     type: "rainy",
     condition: "Coastal Showers",
+    isDay: 1,
     uv: 3,
+    uvMax: 5,
     humidity: 86,
+    dewPointC: 23,
     windKmh: 19.4,
     windDeg: 245,
     sunrise: "07:03",
@@ -116,14 +135,16 @@ const SAMPLE_CITIES = {
     pm25: 29,
     pm10: 54,
     o3: 33,
+    isLive: false,
+    observedIso: null,
     hourly: [
-      { label: "Now", hour24: 13, tempC: 26, windKmh: 19.4, type: "rainy" },
-      { label: "14:00", hour24: 14, tempC: 27, windKmh: 21.0, type: "rainy" },
-      { label: "16:00", hour24: 16, tempC: 26, windKmh: 18.5, type: "rainy" },
-      { label: "18:00", hour24: 18, tempC: 25, windKmh: 16.2, type: "cloudy" },
-      { label: "20:00", hour24: 20, tempC: 24, windKmh: 14.0, type: "cloudy" },
-      { label: "22:00", hour24: 22, tempC: 24, windKmh: 13.5, type: "rainy" },
-      { label: "00:00", hour24: 0, tempC: 23, windKmh: 12.8, type: "cloudy" }
+      { label: "Now", hour24: 13, tempC: 26, windKmh: 19.4, precipProb: 70, type: "rainy" },
+      { label: "14:00", hour24: 14, tempC: 27, windKmh: 21.0, precipProb: 75, type: "rainy" },
+      { label: "16:00", hour24: 16, tempC: 26, windKmh: 18.5, precipProb: 60, type: "rainy" },
+      { label: "18:00", hour24: 18, tempC: 25, windKmh: 16.2, precipProb: 35, type: "cloudy" },
+      { label: "20:00", hour24: 20, tempC: 24, windKmh: 14.0, precipProb: 25, type: "cloudy" },
+      { label: "22:00", hour24: 22, tempC: 24, windKmh: 13.5, precipProb: 50, type: "rainy" },
+      { label: "00:00", hour24: 0, tempC: 23, windKmh: 12.8, precipProb: 30, type: "cloudy" }
     ],
     forecast: [
       { day: "Today", type: "rainy", condition: "Showers", lowC: 23, highC: 29 },
@@ -145,8 +166,11 @@ const SAMPLE_CITIES = {
     lowC: 8,
     type: "cloudy",
     condition: "Overcast Skies",
+    isDay: 1,
     uv: 1,
+    uvMax: 2,
     humidity: 79,
+    dewPointC: 9,
     windKmh: 16.5,
     windDeg: 265,
     sunrise: "07:56",
@@ -156,14 +180,16 @@ const SAMPLE_CITIES = {
     pm25: 11,
     pm10: 19,
     o3: 44,
+    isLive: false,
+    observedIso: null,
     hourly: [
-      { label: "Now", hour24: 13, tempC: 13, windKmh: 16.5, type: "cloudy" },
-      { label: "14:00", hour24: 14, tempC: 14, windKmh: 17.2, type: "cloudy" },
-      { label: "16:00", hour24: 16, tempC: 12, windKmh: 15.8, type: "rainy" },
-      { label: "18:00", hour24: 18, tempC: 11, windKmh: 14.4, type: "cloudy" },
-      { label: "20:00", hour24: 20, tempC: 10, windKmh: 13.0, type: "cloudy" },
-      { label: "22:00", hour24: 22, tempC: 9, windKmh: 12.6, type: "rainy" },
-      { label: "00:00", hour24: 0, tempC: 8, windKmh: 11.4, type: "cloudy" }
+      { label: "Now", hour24: 13, tempC: 13, windKmh: 16.5, precipProb: 20, type: "cloudy" },
+      { label: "14:00", hour24: 14, tempC: 14, windKmh: 17.2, precipProb: 25, type: "cloudy" },
+      { label: "16:00", hour24: 16, tempC: 12, windKmh: 15.8, precipProb: 55, type: "rainy" },
+      { label: "18:00", hour24: 18, tempC: 11, windKmh: 14.4, precipProb: 30, type: "cloudy" },
+      { label: "20:00", hour24: 20, tempC: 10, windKmh: 13.0, precipProb: 20, type: "cloudy" },
+      { label: "22:00", hour24: 22, tempC: 9, windKmh: 12.6, precipProb: 45, type: "rainy" },
+      { label: "00:00", hour24: 0, tempC: 8, windKmh: 11.4, precipProb: 20, type: "cloudy" }
     ],
     forecast: [
       { day: "Today", type: "cloudy", condition: "Overcast", lowC: 8, highC: 15 },
@@ -185,8 +211,11 @@ const SAMPLE_CITIES = {
     lowC: 9,
     type: "sunny",
     condition: "Crisp & Clear",
+    isDay: 1,
     uv: 3,
+    uvMax: 4,
     humidity: 54,
+    dewPointC: 7,
     windKmh: 11.2,
     windDeg: 35,
     sunrise: "06:41",
@@ -196,14 +225,16 @@ const SAMPLE_CITIES = {
     pm25: 13,
     pm10: 22,
     o3: 48,
+    isLive: false,
+    observedIso: null,
     hourly: [
-      { label: "Now", hour24: 13, tempC: 16, windKmh: 11.2, type: "sunny" },
-      { label: "14:00", hour24: 14, tempC: 17, windKmh: 12.0, type: "sunny" },
-      { label: "16:00", hour24: 16, tempC: 15, windKmh: 10.5, type: "cloudy" },
-      { label: "18:00", hour24: 18, tempC: 13, windKmh: 9.8, type: "cloudy" },
-      { label: "20:00", hour24: 20, tempC: 12, windKmh: 8.6, type: "sunny" },
-      { label: "22:00", hour24: 22, tempC: 10, windKmh: 8.2, type: "sunny" },
-      { label: "00:00", hour24: 0, tempC: 9, windKmh: 7.5, type: "cloudy" }
+      { label: "Now", hour24: 13, tempC: 16, windKmh: 11.2, precipProb: 0, type: "sunny" },
+      { label: "14:00", hour24: 14, tempC: 17, windKmh: 12.0, precipProb: 0, type: "sunny" },
+      { label: "16:00", hour24: 16, tempC: 15, windKmh: 10.5, precipProb: 10, type: "cloudy" },
+      { label: "18:00", hour24: 18, tempC: 13, windKmh: 9.8, precipProb: 10, type: "cloudy" },
+      { label: "20:00", hour24: 20, tempC: 12, windKmh: 8.6, precipProb: 0, type: "sunny" },
+      { label: "22:00", hour24: 22, tempC: 10, windKmh: 8.2, precipProb: 0, type: "sunny" },
+      { label: "00:00", hour24: 0, tempC: 9, windKmh: 7.5, precipProb: 5, type: "cloudy" }
     ],
     forecast: [
       { day: "Today", type: "sunny", condition: "Clear", lowC: 9, highC: 18 },
@@ -216,23 +247,34 @@ const SAMPLE_CITIES = {
 };
 
 const DEFAULT_SAVED_KEYS = ["ahmedabad", "kherva", "mumbai", "london"];
+const AUTO_REFRESH_MS = 10 * 60 * 1000;
 
 const state = {
   prefs: loadPreferences(),
   savedCities: loadSavedCities(),
-  current: SAMPLE_CITIES.ahmedabad
+  current: SAMPLE_CITIES.ahmedabad,
+  activeRequestId: 0,
+  suggestions: [],
+  highlightedSuggestion: -1,
+  searchDebounceTimer: null,
+  geoAbortController: null
 };
 
 const dom = {
   body: document.body,
+  heroCard: document.getElementById("overview"),
   searchForm: document.getElementById("searchForm"),
   citySearch: document.getElementById("citySearch"),
+  searchSuggestions: document.getElementById("searchSuggestions"),
+  refreshBtn: document.getElementById("refreshBtn"),
   locateBtn: document.getElementById("locateBtn"),
   addCityBtn: document.getElementById("addCityBtn"),
   statusBanner: document.getElementById("statusBanner"),
   navPills: document.querySelectorAll(".nav-pill"),
 
   heroDate: document.getElementById("heroDate"),
+  liveSourceBadge: document.getElementById("liveSourceBadge"),
+  liveSourceText: document.getElementById("liveSourceText"),
   cityDots: document.getElementById("cityDots"),
   heroCity: document.getElementById("heroCity"),
   heroSummary: document.getElementById("heroSummary"),
@@ -361,7 +403,7 @@ function formatWindValue(windKmh) {
 }
 
 function formatClock(time24) {
-  const [hourStr, minStr] = time24.split(":");
+  const [hourStr, minStr] = String(time24 || "00:00").split(":");
   const hour = Number.parseInt(hourStr, 10);
   const minute = Number.parseInt(minStr || "0", 10);
   const padMin = String(minute).padStart(2, "0");
@@ -384,9 +426,42 @@ function formatHourLabel(hour24, isFirst) {
   return `${String(hour12).padStart(2, "0")}:00 ${period}`;
 }
 
-function mapWmoToWeather(code) {
+function formatObservedDateTime(observedIso) {
+  if (!observedIso) {
+    return new Intl.DateTimeFormat("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric"
+    }).format(new Date());
+  }
+
+  const [datePart, timePart = "12:00"] = observedIso.split("T");
+  const dateObj = new Date(`${datePart}T12:00:00`);
+  const dateLabel = new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric"
+  }).format(dateObj);
+
+  return `${dateLabel} · ${formatClock(timePart.slice(0, 5))}`;
+}
+
+function getCityMinutesOfDay(observedIso) {
+  if (observedIso && observedIso.includes("T")) {
+    const timePart = observedIso.split("T")[1].slice(0, 5);
+    const [h, m] = timePart.split(":").map(Number);
+    if (!Number.isNaN(h) && !Number.isNaN(m)) {
+      return h * 60 + m;
+    }
+  }
+  const now = new Date();
+  return now.getHours() * 60 + now.getMinutes();
+}
+
+function mapWmoToWeather(code, isDay = 1) {
   if (code === 0 || code === 1) {
-    return { type: "sunny", condition: code === 0 ? "Clear Skies" : "Mostly Clear" };
+    const clearDesc = isDay === 0 ? "Clear Night" : code === 0 ? "Clear Skies" : "Mostly Clear";
+    return { type: "sunny", condition: clearDesc };
   }
   if (code === 2 || code === 3 || code === 45 || code === 48) {
     const labels = { 2: "Partly Cloudy", 3: "Overcast", 45: "Foggy", 48: "Misty Fog" };
@@ -470,6 +545,12 @@ function buildArcPath(cx, cy, radius, startDeg, endDeg) {
   return `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} A ${radius} ${radius} 0 ${largeArc} 1 ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
 }
 
+function setRefreshing(isLoading) {
+  if (!dom.refreshBtn) return;
+  dom.refreshBtn.classList.toggle("is-spinning", isLoading);
+  dom.refreshBtn.disabled = isLoading;
+}
+
 function showStatus(message, tone = "info") {
   if (!message) {
     dom.statusBanner.textContent = "";
@@ -485,14 +566,15 @@ function showStatus(message, tone = "info") {
 function renderHero(data) {
   const asset = WEATHER_ASSETS[data.type] || WEATHER_ASSETS.sunny;
   const unit = `°${state.prefs.tempUnit}`;
-  const todayLabel = new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    month: "short",
-    day: "numeric"
-  }).format(new Date());
 
   dom.body.setAttribute("data-weather", data.type);
-  dom.heroDate.textContent = `Live Overview · ${todayLabel}`;
+  dom.heroDate.textContent = formatObservedDateTime(data.observedIso);
+
+  if (dom.liveSourceBadge && dom.liveSourceText) {
+    dom.liveSourceBadge.className = `live-badge ${data.isLive ? "is-live" : "is-cached"}`;
+    dom.liveSourceText.textContent = data.isLive ? "Live · Open-Meteo" : "Cached · Offline";
+  }
+
   dom.heroCity.textContent = data.label;
   dom.heroSummary.textContent = `${data.condition} · High ${convertTemp(data.highC)}° / Low ${convertTemp(data.lowC)}°`;
 
@@ -514,13 +596,102 @@ function renderHero(data) {
   updateAddCityButton();
 }
 
+function animateHeroTransition(direction) {
+  if (!dom.heroCard || !direction) return;
+  dom.heroCard.classList.remove("slide-from-right", "slide-from-left");
+  // Force reflow so rapid arrow/swipe switches replay the transition smoothly.
+  void dom.heroCard.offsetWidth;
+  dom.heroCard.classList.add(direction > 0 ? "slide-from-right" : "slide-from-left");
+}
+
+function switchSavedCityByIndex(targetIndex, direction = 1, focusDot = false) {
+  const total = state.savedCities.length;
+  if (total === 0) return;
+
+  const safeIndex = ((targetIndex % total) + total) % total;
+  const city = state.savedCities[safeIndex];
+  if (!city) return;
+
+  if (city.key === state.current.key && total === 1) {
+    showStatus("Save another city (+) to switch with dots, arrow keys, or swipe.");
+    return;
+  }
+
+  animateHeroTransition(direction);
+
+  if (typeof city.lat === "number" && typeof city.lon === "number") {
+    loadCityByCoords(city.lat, city.lon, city.name, city.label, city);
+  } else {
+    loadCityWeather(city.name, city);
+  }
+
+  if (focusDot) {
+    const activeDot = dom.cityDots.querySelectorAll(".dot")[safeIndex];
+    activeDot?.focus?.();
+  }
+}
+
+function stepSavedCity(step, focusDot = false) {
+  const total = state.savedCities.length;
+  if (total === 0) return;
+  if (total === 1) {
+    showStatus("Save another city (+) to switch with arrow keys or swipe.");
+    return;
+  }
+
+  const currentIdx = state.savedCities.findIndex((c) => c.key === state.current.key);
+  let targetIdx;
+  if (currentIdx === -1) {
+    targetIdx = step > 0 ? 0 : total - 1;
+  } else {
+    targetIdx = (currentIdx + step + total) % total;
+  }
+
+  switchSavedCityByIndex(targetIdx, step, focusDot);
+}
+
 function renderCityDots() {
   dom.cityDots.textContent = "";
   const activeKey = state.current.key;
-  state.savedCities.forEach((city) => {
-    const dot = document.createElement("span");
-    dot.className = `dot${city.key === activeKey ? " active" : ""}`;
+  const currentIdx = state.savedCities.findIndex((c) => c.key === activeKey);
+
+  state.savedCities.forEach((city, idx) => {
+    const isActive = city.key === activeKey;
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = `dot${isActive ? " active" : ""}`;
+    dot.setAttribute("role", "tab");
+    dot.setAttribute("aria-selected", String(isActive));
+    dot.setAttribute("aria-label", `Switch to ${city.name}`);
+    dot.tabIndex = isActive || (currentIdx === -1 && idx === 0) ? 0 : -1;
     dot.title = city.name;
+
+    dot.addEventListener("click", () => {
+      if (isActive) return;
+      const dir = currentIdx !== -1 && idx < currentIdx ? -1 : 1;
+      switchSavedCityByIndex(idx, dir);
+    });
+
+    dot.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        event.stopPropagation();
+        stepSavedCity(1, true);
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        event.stopPropagation();
+        stepSavedCity(-1, true);
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        event.stopPropagation();
+        switchSavedCityByIndex(0, -1, true);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        event.stopPropagation();
+        switchSavedCityByIndex(state.savedCities.length - 1, 1, true);
+      }
+    });
+
     dom.cityDots.appendChild(dot);
   });
 }
@@ -592,11 +763,15 @@ function renderHourly(data) {
     windEl.className = "hour-wind";
     windEl.textContent = `${wind.num} ${wind.unit}`;
 
+    const rainEl = document.createElement("span");
+    rainEl.className = "hour-rain";
+    rainEl.textContent = `${Math.round(slot.precipProb ?? 0)}% rain`;
+
     const timeEl = document.createElement("span");
     timeEl.className = "hour-time";
     timeEl.textContent = formatHourLabel(slot.hour24, idx === 0);
 
-    card.append(tempEl, imgEl, windEl, timeEl);
+    card.append(tempEl, imgEl, windEl, rainEl, timeEl);
     dom.hourlyTrack.appendChild(card);
   });
 
@@ -608,11 +783,13 @@ function renderTelemetry(data) {
 
   // 1. UV Index
   const uvRounded = Math.round(data.uv);
+  const uvMaxRounded = Math.round(data.uvMax ?? data.uv);
   const uvMeta = getUvInfo(uvRounded);
   const uvRatio = clamp(uvRounded / 11, 0, 1);
   const uvPt = polarToCartesian(50, 52, 36, -123 + 246 * uvRatio);
   dom.uvState.textContent = uvMeta.label;
-  dom.uvSub.textContent = uvRounded === 0 ? "Low UV tonight" : `Index ${uvRounded} · Protect skin`;
+  dom.uvSub.textContent =
+    uvRounded === 0 ? `Peak UV ${uvMaxRounded} today` : `Index ${uvRounded} · Peak ${uvMaxRounded}`;
   dom.uvCenterNum.textContent = String(uvRounded);
   dom.uvDot.setAttribute("cx", uvPt.x.toFixed(1));
   dom.uvDot.setAttribute("cy", uvPt.y.toFixed(1));
@@ -620,7 +797,8 @@ function renderTelemetry(data) {
 
   // 2. Humidity
   const humidity = clamp(Math.round(data.humidity), 0, 100);
-  const dewPointC = computeDewPointC(data.tempC, humidity);
+  const dewPointC =
+    typeof data.dewPointC === "number" ? data.dewPointC : computeDewPointC(data.tempC, humidity);
   const humEndAngle = -123 + 246 * (humidity / 100);
   dom.humidityState.textContent = `${humidity}%`;
   dom.humiditySub.textContent = `Dew point ${convertTemp(dewPointC)}${unit}`;
@@ -644,19 +822,18 @@ function renderTelemetry(data) {
   dom.windCompassUnit.textContent = wind.unit;
   dom.windCompassArrow.setAttribute("transform", `rotate(${windDeg} 50 46)`);
 
-  // 5. Sunrise & Sunset Horizon Arch
+  // 5. Sunrise & Sunset Horizon Arch (computed in city's local time)
   dom.sunriseState.textContent = formatClock(data.sunrise);
   dom.sunsetSub.textContent = `Sunset · ${formatClock(data.sunset)}`;
   dom.svgSunriseTime.textContent = data.sunrise;
   dom.svgSunsetTime.textContent = data.sunset;
 
-  const now = new Date();
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const cityMinutes = getCityMinutesOfDay(data.observedIso);
   const [srH, srM] = data.sunrise.split(":").map(Number);
   const [ssH, ssM] = data.sunset.split(":").map(Number);
   const srMinutes = srH * 60 + srM;
   const ssMinutes = ssH * 60 + ssM;
-  const t = ssMinutes > srMinutes ? clamp((nowMinutes - srMinutes) / (ssMinutes - srMinutes), 0, 1) : 0.5;
+  const t = ssMinutes > srMinutes ? clamp((cityMinutes - srMinutes) / (ssMinutes - srMinutes), 0, 1) : 0.5;
   const sunX = (1 - t) * (1 - t) * 22 + 2 * (1 - t) * t * 55 + t * t * 88;
   const sunY = (1 - t) * (1 - t) * 62 + 2 * (1 - t) * t * 12 + t * t * 62;
   dom.sunPathMarker.setAttribute("cx", sunX.toFixed(1));
@@ -811,7 +988,11 @@ function renderSavedCities() {
     tile.append(top, tempEl);
 
     const openCity = () => {
-      loadCityWeather(city.name, city);
+      if (typeof city.lat === "number" && typeof city.lon === "number") {
+        loadCityByCoords(city.lat, city.lon, city.name, city.label, city);
+      } else {
+        loadCityWeather(city.name, city);
+      }
     };
     tile.addEventListener("click", openCity);
     tile.addEventListener("keydown", (event) => {
@@ -906,15 +1087,29 @@ function removeSavedCity(cityKey) {
   }
 }
 
-async function fetchJson(url, timeoutMs = 6000) {
+async function fetchJson(url, timeoutMs = 7000, externalSignal = null) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  let abortHandler = null;
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      clearTimeout(timer);
+      throw new Error("ABORTED");
+    }
+    abortHandler = () => controller.abort();
+    externalSignal.addEventListener("abort", abortHandler, { once: true });
+  }
+
   try {
     const res = await fetch(url, { signal: controller.signal });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
   } finally {
     clearTimeout(timer);
+    if (externalSignal && abortHandler) {
+      externalSignal.removeEventListener("abort", abortHandler);
+    }
   }
 }
 
@@ -935,19 +1130,48 @@ function formatDayName(isoDate, index) {
   return new Intl.DateTimeFormat("en-US", { weekday: "short" }).format(d);
 }
 
-async function fetchLiveWeatherByCoords(lat, lon, cityName, label) {
-  const forecastUrl =
-    `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}` +
-    `&longitude=${encodeURIComponent(lon)}` +
-    `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,uv_index` +
-    `&hourly=temperature_2m,weather_code,wind_speed_10m` +
-    `&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max` +
-    `&timezone=auto&forecast_days=5`;
+function formatPlaceLabel(place) {
+  const parts = [place.name, place.admin1, place.country].filter(Boolean);
+  return parts.length >= 2 ? `${parts[0]}, ${parts[parts.length - 1]}` : place.name;
+}
 
-  const aqiUrl =
-    `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${encodeURIComponent(lat)}` +
-    `&longitude=${encodeURIComponent(lon)}` +
-    `&current=us_aqi,pm2_5,pm10,ozone&timezone=auto`;
+function formatTimezoneLocation(timezone) {
+  if (!timezone || !timezone.includes("/")) return "Your Location";
+  const cityPart = timezone.split("/").pop().replace(/_/g, " ");
+  return `${cityPart} Area`;
+}
+
+async function fetchLiveWeatherByCoords(lat, lon, cityName, label) {
+  const forecastParams = new URLSearchParams({
+    latitude: String(lat),
+    longitude: String(lon),
+    current: [
+      "temperature_2m",
+      "relative_humidity_2m",
+      "dew_point_2m",
+      "apparent_temperature",
+      "weather_code",
+      "surface_pressure",
+      "wind_speed_10m",
+      "wind_direction_10m",
+      "uv_index",
+      "is_day"
+    ].join(","),
+    hourly: "temperature_2m,weather_code,wind_speed_10m,precipitation_probability",
+    daily: "weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max",
+    timezone: "auto",
+    forecast_days: "5"
+  });
+
+  const aqiParams = new URLSearchParams({
+    latitude: String(lat),
+    longitude: String(lon),
+    current: "us_aqi,pm2_5,pm10,ozone",
+    timezone: "auto"
+  });
+
+  const forecastUrl = `${OPEN_METEO_URLS.forecast}?${forecastParams.toString()}`;
+  const aqiUrl = `${OPEN_METEO_URLS.airQuality}?${aqiParams.toString()}`;
 
   const [weatherRes, aqiRes] = await Promise.allSettled([
     fetchJson(forecastUrl),
@@ -962,27 +1186,39 @@ async function fetchLiveWeatherByCoords(lat, lon, cityName, label) {
   const cur = w.current;
   const daily = w.daily;
   const hourly = w.hourly;
-  const mapped = mapWmoToWeather(cur.weather_code);
+  const isDay = cur.is_day ?? 1;
+  const mapped = mapWmoToWeather(cur.weather_code, isDay);
 
   const currentIso = cur.time || hourly.time[0];
   let startIdx = hourly.time.findIndex((t) => t >= currentIso);
   if (startIdx < 0) startIdx = 0;
 
-  const hourlySlots = [];
-  for (let i = 0; i < 7; i += 1) {
-    const idx = Math.min(startIdx + i * 2, hourly.time.length - 1);
-    const slotMap = mapWmoToWeather(hourly.weather_code[idx]);
+  const hourlySlots = [
+    {
+      label: "Now",
+      hour24: extractHour24(currentIso),
+      tempC: cur.temperature_2m,
+      windKmh: cur.wind_speed_10m,
+      precipProb: hourly.precipitation_probability?.[startIdx] ?? daily.precipitation_probability_max?.[0] ?? 0,
+      type: mapped.type
+    }
+  ];
+
+  for (let i = 1; i < 7; i += 1) {
+    const idx = Math.min(startIdx + (i - 1) * 2, hourly.time.length - 1);
+    const slotMap = mapWmoToWeather(hourly.weather_code[idx], 1);
     hourlySlots.push({
-      label: i === 0 ? "Now" : extractHHMM(hourly.time[idx]),
+      label: extractHHMM(hourly.time[idx]),
       hour24: extractHour24(hourly.time[idx]),
       tempC: hourly.temperature_2m[idx],
       windKmh: hourly.wind_speed_10m[idx],
+      precipProb: hourly.precipitation_probability?.[idx] ?? 0,
       type: slotMap.type
     });
   }
 
   const forecast = daily.time.slice(0, 5).map((isoDate, idx) => {
-    const dayMap = mapWmoToWeather(daily.weather_code[idx]);
+    const dayMap = mapWmoToWeather(daily.weather_code[idx], 1);
     return {
       day: formatDayName(isoDate, idx),
       type: dayMap.type,
@@ -993,11 +1229,13 @@ async function fetchLiveWeatherByCoords(lat, lon, cityName, label) {
   });
 
   const aqiData = aqiRes.status === "fulfilled" && aqiRes.value.current ? aqiRes.value.current : null;
+  const resolvedName = cityName === "Current Location" ? formatTimezoneLocation(w.timezone) : cityName;
+  const resolvedLabel = label === "Your Current Location" ? `${resolvedName} (${lat.toFixed(2)}°, ${lon.toFixed(2)}°)` : label;
 
   return {
-    key: cityName.toLowerCase().trim(),
-    name: cityName,
-    label,
+    key: resolvedName.toLowerCase().trim(),
+    name: resolvedName,
+    label: resolvedLabel,
     lat,
     lon,
     tempC: cur.temperature_2m,
@@ -1006,8 +1244,11 @@ async function fetchLiveWeatherByCoords(lat, lon, cityName, label) {
     lowC: daily.temperature_2m_min[0],
     type: mapped.type,
     condition: mapped.condition,
-    uv: cur.uv_index ?? daily.uv_index_max[0] ?? 0,
+    isDay,
+    uv: cur.uv_index ?? daily.uv_index_max?.[0] ?? 0,
+    uvMax: daily.uv_index_max?.[0] ?? cur.uv_index ?? 0,
     humidity: cur.relative_humidity_2m,
+    dewPointC: cur.dew_point_2m,
     windKmh: cur.wind_speed_10m,
     windDeg: cur.wind_direction_10m ?? 0,
     sunrise: extractHHMM(daily.sunrise[0]),
@@ -1017,9 +1258,101 @@ async function fetchLiveWeatherByCoords(lat, lon, cityName, label) {
     pm25: aqiData?.pm2_5 ?? 16,
     pm10: aqiData?.pm10 ?? 28,
     o3: aqiData?.ozone ?? 35,
+    isLive: true,
+    observedIso: currentIso,
     hourly: hourlySlots,
     forecast
   };
+}
+
+async function refreshSavedCitiesLive() {
+  const citiesWithCoords = state.savedCities
+    .map((city, idx) => {
+      const fallback = SAMPLE_CITIES[city.key];
+      const lat = typeof city.lat === "number" ? city.lat : fallback?.lat;
+      const lon = typeof city.lon === "number" ? city.lon : fallback?.lon;
+      return { city, idx, lat, lon };
+    })
+    .filter((entry) => typeof entry.lat === "number" && typeof entry.lon === "number");
+
+  if (citiesWithCoords.length === 0) return;
+
+  const params = new URLSearchParams({
+    latitude: citiesWithCoords.map((e) => e.lat).join(","),
+    longitude: citiesWithCoords.map((e) => e.lon).join(","),
+    current: "temperature_2m,weather_code,is_day",
+    daily: "temperature_2m_max,temperature_2m_min",
+    timezone: "auto",
+    forecast_days: "1"
+  });
+
+  try {
+    const payload = await fetchJson(`${OPEN_METEO_URLS.forecast}?${params.toString()}`);
+    const list = Array.isArray(payload) ? payload : [payload];
+
+    list.forEach((item, pos) => {
+      const target = citiesWithCoords[pos];
+      if (!target || !item || !item.current) return;
+
+      const mapped = mapWmoToWeather(item.current.weather_code, item.current.is_day ?? 1);
+      const existing = state.savedCities[target.idx];
+      if (!existing) return;
+
+      state.savedCities[target.idx] = {
+        ...existing,
+        lat: target.lat,
+        lon: target.lon,
+        tempC: item.current.temperature_2m,
+        lowC: item.daily?.temperature_2m_min?.[0] ?? existing.lowC,
+        highC: item.daily?.temperature_2m_max?.[0] ?? existing.highC,
+        type: mapped.type,
+        condition: mapped.condition,
+        isDay: item.current.is_day ?? existing.isDay,
+        isLive: true
+      };
+    });
+
+    saveSavedCities();
+    renderSavedCities();
+    renderCityDots();
+  } catch (_err) {
+    // Keep cached saved city tiles if batch live refresh fails offline.
+  }
+}
+
+async function loadCityByCoords(lat, lon, cityName, label, cachedFallback = null) {
+  const requestId = ++state.activeRequestId;
+  setRefreshing(true);
+
+  if (cachedFallback) {
+    renderDashboard({ ...cachedFallback, isLive: false }, `Fetching live Open-Meteo data for ${cityName}...`);
+  } else {
+    showStatus(`Fetching live Open-Meteo weather for ${cityName}...`);
+  }
+
+  try {
+    const liveData = await fetchLiveWeatherByCoords(lat, lon, cityName, label);
+    if (requestId !== state.activeRequestId) return;
+
+    renderDashboard(liveData, `Live Open-Meteo weather updated for ${liveData.label}.`);
+    renderAdvisoryIfNeeded(liveData);
+  } catch (_err) {
+    if (requestId !== state.activeRequestId) return;
+
+    if (cachedFallback) {
+      renderDashboard(
+        { ...cachedFallback, isLive: false },
+        `Offline fallback: showing cached weather for ${cachedFallback.label}.`,
+        "warning"
+      );
+    } else {
+      showStatus("Unable to reach Open-Meteo API right now. Check connection or try a saved city.", "error");
+    }
+  } finally {
+    if (requestId === state.activeRequestId) {
+      setRefreshing(false);
+    }
+  }
 }
 
 async function loadCityWeather(cityQuery, cachedFallback = null) {
@@ -1029,46 +1362,141 @@ async function loadCityWeather(cityQuery, cachedFallback = null) {
     return;
   }
 
+  closeSuggestions();
   const lower = trimmed.toLowerCase();
   const localSample = cachedFallback || SAMPLE_CITIES[lower] || state.savedCities.find((c) => c.key === lower);
 
-  if (localSample) {
-    renderDashboard(localSample, `Updating live weather for ${localSample.name}...`);
-  } else {
-    showStatus(`Searching weather for "${trimmed}"...`);
+  if (typeof localSample?.lat === "number" && typeof localSample?.lon === "number") {
+    await loadCityByCoords(localSample.lat, localSample.lon, localSample.name, localSample.label, localSample);
+    return;
   }
 
-  try {
-    let lat = localSample?.lat;
-    let lon = localSample?.lon;
-    let name = localSample?.name;
-    let label = localSample?.label;
+  const requestId = ++state.activeRequestId;
+  setRefreshing(true);
+  showStatus(`Searching Open-Meteo Geocoding for "${trimmed}"...`);
 
-    if (lat === undefined || lon === undefined) {
-      const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(trimmed)}&count=1&language=en&format=json`;
-      const geo = await fetchJson(geoUrl);
-      if (!geo.results || geo.results.length === 0) {
-        throw new Error("CITY_NOT_FOUND");
-      }
-      const place = geo.results[0];
-      lat = place.latitude;
-      lon = place.longitude;
-      name = place.name;
-      label = place.country ? `${place.name}, ${place.country}` : place.name;
+  try {
+    const geoParams = new URLSearchParams({
+      name: trimmed,
+      count: "1",
+      language: "en",
+      format: "json"
+    });
+    const geo = await fetchJson(`${OPEN_METEO_URLS.geocoding}?${geoParams.toString()}`);
+    if (requestId !== state.activeRequestId) return;
+
+    if (!geo.results || geo.results.length === 0) {
+      throw new Error("CITY_NOT_FOUND");
     }
 
-    const liveData = await fetchLiveWeatherByCoords(lat, lon, name, label);
-    renderDashboard(liveData, `Live weather updated for ${label}.`);
+    const place = geo.results[0];
+    const label = formatPlaceLabel(place);
+    const liveData = await fetchLiveWeatherByCoords(place.latitude, place.longitude, place.name, label);
+    if (requestId !== state.activeRequestId) return;
+
+    renderDashboard(liveData, `Live Open-Meteo weather updated for ${label}.`);
     renderAdvisoryIfNeeded(liveData);
   } catch (error) {
+    if (requestId !== state.activeRequestId) return;
     if (error.message === "CITY_NOT_FOUND") {
-      showStatus(`No city found matching "${trimmed}". Try another search.`, "error");
-      return;
-    }
-    if (localSample) {
-      renderDashboard(localSample, `Offline mode: showing cached weather for ${localSample.label}.`, "warning");
+      showStatus(`No city found matching "${trimmed}" on Open-Meteo. Try another name.`, "error");
     } else {
-      showStatus("Unable to fetch live weather right now. Try a saved city or check connection.", "error");
+      showStatus("Unable to reach Open-Meteo API right now. Check connection or try a saved city.", "error");
+    }
+  } finally {
+    if (requestId === state.activeRequestId) {
+      setRefreshing(false);
+    }
+  }
+}
+
+function closeSuggestions() {
+  if (!dom.searchSuggestions || !dom.citySearch) return;
+  state.suggestions = [];
+  state.highlightedSuggestion = -1;
+  dom.searchSuggestions.textContent = "";
+  dom.searchSuggestions.classList.remove("is-open");
+  dom.citySearch.setAttribute("aria-expanded", "false");
+}
+
+function selectSuggestion(place) {
+  const label = formatPlaceLabel(place);
+  dom.citySearch.value = place.name;
+  closeSuggestions();
+  loadCityByCoords(place.latitude, place.longitude, place.name, label);
+}
+
+function renderSuggestions(results) {
+  if (!dom.searchSuggestions || !dom.citySearch) return;
+  dom.searchSuggestions.textContent = "";
+  state.suggestions = results;
+  state.highlightedSuggestion = -1;
+
+  if (!results || results.length === 0) {
+    dom.searchSuggestions.classList.remove("is-open");
+    dom.citySearch.setAttribute("aria-expanded", "false");
+    return;
+  }
+
+  results.forEach((place, idx) => {
+    const li = document.createElement("li");
+    li.setAttribute("role", "option");
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "suggestion-item";
+    btn.dataset.index = String(idx);
+
+    const nameEl = document.createElement("span");
+    nameEl.className = "suggestion-name";
+    nameEl.textContent = place.name;
+
+    const regionParts = [place.admin1, place.country].filter(Boolean);
+    const metaEl = document.createElement("span");
+    metaEl.className = "suggestion-meta";
+    metaEl.textContent = `${regionParts.join(", ") || "Location"} · ${place.latitude.toFixed(2)}°, ${place.longitude.toFixed(2)}°`;
+
+    btn.append(nameEl, metaEl);
+    btn.addEventListener("click", () => selectSuggestion(place));
+
+    li.appendChild(btn);
+    dom.searchSuggestions.appendChild(li);
+  });
+
+  dom.searchSuggestions.classList.add("is-open");
+  dom.citySearch.setAttribute("aria-expanded", "true");
+}
+
+function updateHighlightedSuggestion() {
+  if (!dom.searchSuggestions) return;
+  const items = dom.searchSuggestions.querySelectorAll(".suggestion-item");
+  items.forEach((btn, idx) => {
+    btn.classList.toggle("is-highlighted", idx === state.highlightedSuggestion);
+  });
+}
+
+async function fetchCitySuggestions(query) {
+  if (state.geoAbortController) {
+    state.geoAbortController.abort();
+  }
+  state.geoAbortController = new AbortController();
+
+  try {
+    const params = new URLSearchParams({
+      name: query,
+      count: "6",
+      language: "en",
+      format: "json"
+    });
+    const data = await fetchJson(
+      `${OPEN_METEO_URLS.geocoding}?${params.toString()}`,
+      5000,
+      state.geoAbortController.signal
+    );
+    renderSuggestions(data.results || []);
+  } catch (err) {
+    if (err.message !== "ABORTED" && err.name !== "AbortError") {
+      closeSuggestions();
     }
   }
 }
@@ -1079,27 +1507,31 @@ function handleCurrentLocation() {
     return;
   }
 
+  setRefreshing(true);
   showStatus("Detecting your current coordinates...");
   navigator.geolocation.getCurrentPosition(
     async (pos) => {
-      try {
-        const { latitude, longitude } = pos.coords;
-        const liveData = await fetchLiveWeatherByCoords(
-          latitude,
-          longitude,
-          "Current Location",
-          "Your Current Location"
-        );
-        renderDashboard(liveData, "Live weather loaded for your current location.");
-      } catch (_err) {
-        showStatus("Could not fetch weather for your current location.", "error");
-      }
+      const { latitude, longitude } = pos.coords;
+      await loadCityByCoords(latitude, longitude, "Current Location", "Your Current Location");
     },
     () => {
+      setRefreshing(false);
       showStatus("Location permission denied. Search for a city instead.", "warning");
     },
     { timeout: 8000 }
   );
+}
+
+async function handleManualRefresh() {
+  const current = state.current;
+  if (typeof current.lat === "number" && typeof current.lon === "number") {
+    await Promise.all([
+      loadCityByCoords(current.lat, current.lon, current.name, current.label, current),
+      refreshSavedCitiesLive()
+    ]);
+  } else {
+    await Promise.all([loadCityWeather(current.name, current), refreshSavedCitiesLive()]);
+  }
 }
 
 function syncPreferenceControls() {
@@ -1112,9 +1544,116 @@ function syncPreferenceControls() {
 function bindEvents() {
   dom.searchForm.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (state.highlightedSuggestion >= 0 && state.suggestions[state.highlightedSuggestion]) {
+      selectSuggestion(state.suggestions[state.highlightedSuggestion]);
+      return;
+    }
     loadCityWeather(dom.citySearch.value);
   });
 
+  dom.citySearch.addEventListener("input", () => {
+    clearTimeout(state.searchDebounceTimer);
+    const val = dom.citySearch.value.trim();
+    if (val.length < 2) {
+      closeSuggestions();
+      return;
+    }
+    state.searchDebounceTimer = setTimeout(() => {
+      fetchCitySuggestions(val);
+    }, 280);
+  });
+
+  dom.citySearch.addEventListener("keydown", (event) => {
+    if (state.suggestions.length === 0) return;
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      state.highlightedSuggestion = (state.highlightedSuggestion + 1) % state.suggestions.length;
+      updateHighlightedSuggestion();
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      state.highlightedSuggestion =
+        (state.highlightedSuggestion - 1 + state.suggestions.length) % state.suggestions.length;
+      updateHighlightedSuggestion();
+    } else if (event.key === "Escape") {
+      closeSuggestions();
+    }
+  });
+
+  if (typeof document.addEventListener === "function") {
+    document.addEventListener("click", (event) => {
+      if (dom.searchForm && !dom.searchForm.parentElement?.contains(event.target)) {
+        closeSuggestions();
+      }
+    });
+
+    // Desktop keyboard arrow navigation across saved locations
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (state.suggestions.length > 0) return;
+
+      const targetTag = event.target?.tagName;
+      if (
+        targetTag === "INPUT" ||
+        targetTag === "TEXTAREA" ||
+        targetTag === "SELECT" ||
+        event.target?.isContentEditable ||
+        event.target?.classList?.contains("dot")
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      stepSavedCity(event.key === "ArrowRight" ? 1 : -1);
+    });
+  }
+
+  // Mobile touch swipe navigation on the Hero card
+  if (dom.heroCard) {
+    let touchStartX = null;
+    let touchStartY = null;
+    let touchStartTime = 0;
+
+    dom.heroCard.addEventListener(
+      "touchstart",
+      (event) => {
+        if (!event.touches || event.touches.length !== 1) {
+          touchStartX = null;
+          return;
+        }
+        touchStartX = event.touches[0].clientX;
+        touchStartY = event.touches[0].clientY;
+        touchStartTime = Date.now();
+      },
+      { passive: true }
+    );
+
+    dom.heroCard.addEventListener(
+      "touchend",
+      (event) => {
+        if (touchStartX === null || !event.changedTouches || event.changedTouches.length === 0) {
+          return;
+        }
+        const deltaX = event.changedTouches[0].clientX - touchStartX;
+        const deltaY = event.changedTouches[0].clientY - touchStartY;
+        const elapsed = Date.now() - touchStartTime;
+        touchStartX = null;
+        touchStartY = null;
+
+        if (elapsed <= 750 && Math.abs(deltaX) >= 40 && Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
+          stepSavedCity(deltaX < 0 ? 1 : -1);
+        }
+      },
+      { passive: true }
+    );
+
+    dom.heroCard.addEventListener("animationend", () => {
+      dom.heroCard.classList.remove("slide-from-right", "slide-from-left");
+    });
+  }
+
+  dom.refreshBtn?.addEventListener("click", handleManualRefresh);
   dom.locateBtn.addEventListener("click", handleCurrentLocation);
   dom.addCityBtn.addEventListener("click", toggleSaveCurrentCity);
 
@@ -1154,9 +1693,24 @@ function bindEvents() {
 function init() {
   syncPreferenceControls();
   bindEvents();
+
   const initialCity = state.savedCities[0] || SAMPLE_CITIES.ahmedabad;
-  renderDashboard(initialCity);
-  loadCityWeather(initialCity.name, initialCity);
+  if (typeof initialCity.lat === "number" && typeof initialCity.lon === "number") {
+    loadCityByCoords(initialCity.lat, initialCity.lon, initialCity.name, initialCity.label, initialCity);
+  } else {
+    renderDashboard(initialCity);
+    loadCityWeather(initialCity.name, initialCity);
+  }
+
+  refreshSavedCitiesLive();
+
+  if (typeof setInterval === "function" && typeof document.visibilityState === "string") {
+    setInterval(() => {
+      if (document.visibilityState === "visible") {
+        handleManualRefresh();
+      }
+    }, AUTO_REFRESH_MS);
+  }
 }
 
 init();

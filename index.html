@@ -35,11 +35,27 @@
       </nav>
 
       <div class="header-actions">
-        <form id="searchForm" class="search-bar" autocomplete="off">
-          <label for="citySearch" class="sr-only">Search city</label>
-          <input id="citySearch" type="search" placeholder="Search city..." />
-          <button type="submit" id="searchBtn" class="btn-search">Go</button>
-        </form>
+        <div class="search-container">
+          <form id="searchForm" class="search-bar" autocomplete="off">
+            <label for="citySearch" class="sr-only">Search city</label>
+            <input
+              id="citySearch"
+              type="search"
+              placeholder="Search city..."
+              aria-autocomplete="list"
+              aria-controls="searchSuggestions"
+              aria-expanded="false"
+            />
+            <button type="submit" id="searchBtn" class="btn-search">Go</button>
+          </form>
+          <ul id="searchSuggestions" class="search-suggestions" role="listbox" aria-label="City suggestions"></ul>
+        </div>
+        <button type="button" id="refreshBtn" class="btn-icon-action" title="Refresh live Open-Meteo weather" aria-label="Refresh live weather">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+        </button>
         <button type="button" id="locateBtn" class="btn-icon-action" title="Use current location" aria-label="Use current location">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"></circle>
@@ -63,12 +79,16 @@
             <div class="location-info">
               <div class="location-meta-row">
                 <span id="heroDate" class="eyebrow-pill">Live Overview · Friday, Dec 11</span>
-                <span id="cityDots" class="city-dots" aria-label="Saved locations indicator">
-                  <span class="dot active"></span>
-                  <span class="dot"></span>
-                  <span class="dot"></span>
-                  <span class="dot"></span>
+                <span id="liveSourceBadge" class="live-badge is-cached">
+                  <span class="live-badge-dot" aria-hidden="true"></span>
+                  <span id="liveSourceText">Cached Data</span>
                 </span>
+                <div id="cityDots" class="city-dots" role="tablist" aria-label="Switch saved locations using dots, arrow keys, or swipe">
+                  <button type="button" class="dot active" role="tab" aria-selected="true" aria-label="Ahmedabad"></button>
+                  <button type="button" class="dot" role="tab" aria-selected="false" aria-label="Kherva"></button>
+                  <button type="button" class="dot" role="tab" aria-selected="false" aria-label="Mumbai"></button>
+                  <button type="button" class="dot" role="tab" aria-selected="false" aria-label="London"></button>
+                </div>
               </div>
               <h1 id="heroCity">Ahmedabad, India</h1>
               <p id="heroSummary" class="weather-summary">Clear Skies · High 30° / Low 17°</p>
@@ -550,7 +570,7 @@
 
     <footer class="site-footer">
       <span>WeatherNow · Atmospheric Forecast Dashboard</span>
-      <span>Week 2 — Dynamic Weather Rendering</span>
+      <span>Week 3 — Live Open-Meteo API &amp; Air Quality</span>
     </footer>
   </div>
 
