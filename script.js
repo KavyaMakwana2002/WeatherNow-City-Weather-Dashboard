@@ -4,7 +4,8 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const OPEN_METEO_URLS = {
   forecast: "https://api.open-meteo.com/v1/forecast",
   airQuality: "https://air-quality-api.open-meteo.com/v1/air-quality",
-  geocoding: "https://geocoding-api.open-meteo.com/v1/search"
+  geocoding: "https://geocoding-api.open-meteo.com/v1/search",
+  reverseGeocode: "https://api.bigdatacloud.net/data/reverse-geocode-client"
 };
 
 const STORAGE_KEYS = {
@@ -1135,10 +1136,37 @@ function formatPlaceLabel(place) {
   return parts.length >= 2 ? `${parts[0]}, ${parts[parts.length - 1]}` : place.name;
 }
 
-function formatTimezoneLocation(timezone) {
-  if (!timezone || !timezone.includes("/")) return "Your Location";
-  const cityPart = timezone.split("/").pop().replace(/_/g, " ");
-  return `${cityPart} Area`;
+function resolveLocationFallback(lat, lon) {
+  const knownCities = [...state.savedCities, ...Object.values(SAMPLE_CITIES)];
+  const nearby = knownCities.find(
+    (c) =>
+      typeof c.lat === "number" &&
+      typeof c.lon === "number" &&
+      Math.abs(c.lat - lat) <= 0.15 &&
+      Math.abs(c.lon - lon) <= 0.15
+  );
+  if (nearby) {
+    return { name: nearby.name, label: nearby.label };
+  }
+  return {
+    name: "Current Location",
+    label: `Current Location (${lat.toFixed(2)}°, ${lon.toFixed(2)}°)`
+  };
+}
+
+async function fetchReversePlace(lat, lon) {
+  const params = new URLSearchParams({
+    latitude: String(lat),
+    longitude: String(lon),
+    localityLanguage: "en"
+  });
+  const data = await fetchJson(`${OPEN_METEO_URLS.reverseGeocode}?${params.toString()}`, 5000);
+  const name = data.locality || data.city || data.principalSubdivision;
+  if (!name) {
+    return resolveLocationFallback(lat, lon);
+  }
+  const label = data.countryName ? `${name}, ${data.countryName}` : name;
+  return { name, label };
 }
 
 async function fetchLiveWeatherByCoords(lat, lon, cityName, label) {
@@ -1172,10 +1200,12 @@ async function fetchLiveWeatherByCoords(lat, lon, cityName, label) {
 
   const forecastUrl = `${OPEN_METEO_URLS.forecast}?${forecastParams.toString()}`;
   const aqiUrl = `${OPEN_METEO_URLS.airQuality}?${aqiParams.toString()}`;
+  const needsReverse = cityName === "__AUTO__";
 
-  const [weatherRes, aqiRes] = await Promise.allSettled([
+  const [weatherRes, aqiRes, reverseRes] = await Promise.allSettled([
     fetchJson(forecastUrl),
-    fetchJson(aqiUrl)
+    fetchJson(aqiUrl),
+    needsReverse ? fetchReversePlace(lat, lon) : Promise.resolve(null)
   ]);
 
   if (weatherRes.status !== "fulfilled") {
@@ -1229,8 +1259,17 @@ async function fetchLiveWeatherByCoords(lat, lon, cityName, label) {
   });
 
   const aqiData = aqiRes.status === "fulfilled" && aqiRes.value.current ? aqiRes.value.current : null;
-  const resolvedName = cityName === "Current Location" ? formatTimezoneLocation(w.timezone) : cityName;
-  const resolvedLabel = label === "Your Current Location" ? `${resolvedName} (${lat.toFixed(2)}°, ${lon.toFixed(2)}°)` : label;
+  let resolvedName = cityName;
+  let resolvedLabel = label;
+
+  if (needsReverse) {
+    const place =
+      reverseRes.status === "fulfilled" && reverseRes.value
+        ? reverseRes.value
+        : resolveLocationFallback(lat, lon);
+    resolvedName = place.name;
+    resolvedLabel = place.label;
+  }
 
   return {
     key: resolvedName.toLowerCase().trim(),
@@ -1322,12 +1361,13 @@ async function refreshSavedCitiesLive() {
 
 async function loadCityByCoords(lat, lon, cityName, label, cachedFallback = null) {
   const requestId = ++state.activeRequestId;
+  const displayName = cityName === "__AUTO__" ? "your current location" : cityName;
   setRefreshing(true);
 
   if (cachedFallback) {
-    renderDashboard({ ...cachedFallback, isLive: false }, `Fetching live Open-Meteo data for ${cityName}...`);
+    renderDashboard({ ...cachedFallback, isLive: false }, `Fetching live Open-Meteo data for ${displayName}...`);
   } else {
-    showStatus(`Fetching live Open-Meteo weather for ${cityName}...`);
+    showStatus(`Fetching live Open-Meteo weather for ${displayName}...`);
   }
 
   try {
@@ -1512,13 +1552,23 @@ function handleCurrentLocation() {
   navigator.geolocation.getCurrentPosition(
     async (pos) => {
       const { latitude, longitude } = pos.coords;
-      await loadCityByCoords(latitude, longitude, "Current Location", "Your Current Location");
+      await loadCityByCoords(latitude, longitude, "__AUTO__", "__AUTO__");
     },
-    () => {
+    (err) => {
       setRefreshing(false);
-      showStatus("Location permission denied. Search for a city instead.", "warning");
+      if (err?.code === 1) {
+        const secureHint =
+          typeof window !== "undefined" && window.isSecureContext === false
+            ? " (Browser geolocation needs HTTPS or localhost.)"
+            : "";
+        showStatus(`Location permission denied${secureHint} Search for your city instead.`, "warning");
+      } else if (err?.code === 3) {
+        showStatus("Location request timed out. Try again or search your city.", "warning");
+      } else {
+        showStatus("Could not determine GPS location. Search for your city instead.", "warning");
+      }
     },
-    { timeout: 8000 }
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
   );
 }
 
