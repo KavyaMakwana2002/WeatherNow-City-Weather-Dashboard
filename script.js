@@ -10,7 +10,8 @@ const OPEN_METEO_URLS = {
 
 const STORAGE_KEYS = {
   prefs: "weathernow_prefs_v1",
-  cities: "weathernow_saved_cities_v1"
+  cities: "weathernow_saved_cities_v1",
+  lastCity: "weathernow_last_city_v1"
 };
 
 const WEATHER_ASSETS = {
@@ -24,38 +25,41 @@ const SAMPLE_CITIES = {
     key: "ahmedabad",
     name: "Ahmedabad",
     label: "Ahmedabad, India",
+    admin1: "Gujarat",
+    country: "India",
     lat: 23.0225,
     lon: 72.5714,
-    tempC: 28,
-    realFeelC: 27,
-    highC: 30,
-    lowC: 17,
+    tempC: 23,
+    realFeelC: 21,
+    highC: 28,
+    lowC: 16,
     type: "sunny",
     condition: "Clear Skies",
     isDay: 1,
-    uv: 5,
+    uv: 4,
     uvMax: 6,
-    humidity: 68,
-    dewPointC: 15,
-    windKmh: 8.3,
-    windDeg: 315,
-    sunrise: "07:12",
-    sunset: "17:55",
-    pressure: 1014,
-    aqi: 103,
-    pm25: 36,
-    pm10: 62,
+    humidity: 44,
+    dewPointC: 10,
+    windKmh: 9.5,
+    windDeg: 65,
+    sunrise: "07:17",
+    sunset: "18:01",
+    pressure: 1016,
+    aqi: 112,
+    pm25: 38,
+    pm10: 64,
     o3: 41,
     isLive: false,
+    fetchedAt: 0,
     observedIso: null,
     hourly: [
-      { label: "Now", hour24: 13, tempC: 28, windKmh: 8.3, precipProb: 0, type: "sunny" },
-      { label: "14:00", hour24: 14, tempC: 30, windKmh: 9.1, precipProb: 0, type: "sunny" },
-      { label: "16:00", hour24: 16, tempC: 27, windKmh: 7.8, precipProb: 5, type: "cloudy" },
-      { label: "18:00", hour24: 18, tempC: 24, windKmh: 7.4, precipProb: 10, type: "cloudy" },
-      { label: "20:00", hour24: 20, tempC: 21, windKmh: 7.4, precipProb: 15, type: "cloudy" },
-      { label: "22:00", hour24: 22, tempC: 20, windKmh: 8.0, precipProb: 35, type: "rainy" },
-      { label: "00:00", hour24: 0, tempC: 19, windKmh: 7.4, precipProb: 15, type: "cloudy" }
+      { label: "Now", hour24: 11, tempC: 23, windKmh: 9.5, precipProb: 0, type: "sunny" },
+      { label: "12:00", hour24: 12, tempC: 25, windKmh: 10.1, precipProb: 0, type: "sunny" },
+      { label: "14:00", hour24: 14, tempC: 28, windKmh: 11.2, precipProb: 0, type: "sunny" },
+      { label: "16:00", hour24: 16, tempC: 27, windKmh: 9.8, precipProb: 5, type: "cloudy" },
+      { label: "18:00", hour24: 18, tempC: 23, windKmh: 8.4, precipProb: 5, type: "cloudy" },
+      { label: "20:00", hour24: 20, tempC: 20, windKmh: 7.5, precipProb: 0, type: "sunny" },
+      { label: "22:00", hour24: 22, tempC: 18, windKmh: 7.0, precipProb: 0, type: "sunny" }
     ],
     forecast: [
       { day: "Today", type: "sunny", condition: "Clear", lowC: 17, highC: 30 },
@@ -69,29 +73,32 @@ const SAMPLE_CITIES = {
     key: "kherva",
     name: "Kherva",
     label: "Kherva, India",
+    admin1: "Gujarat",
+    country: "India",
     lat: 23.5419,
     lon: 72.4216,
-    tempC: 21,
+    tempC: 22,
     realFeelC: 20,
-    highC: 30,
-    lowC: 17,
+    highC: 27,
+    lowC: 15,
     type: "sunny",
-    condition: "Clear",
+    condition: "Mostly Clear",
     isDay: 1,
-    uv: 0,
+    uv: 3,
     uvMax: 5,
-    humidity: 84,
-    dewPointC: 18,
+    humidity: 48,
+    dewPointC: 11,
     windKmh: 8.3,
-    windDeg: 315,
-    sunrise: "07:12",
-    sunset: "17:55",
-    pressure: 1014,
+    windDeg: 60,
+    sunrise: "07:17",
+    sunset: "18:01",
+    pressure: 1016,
     aqi: 103,
     pm25: 38,
     pm10: 65,
     o3: 39,
     isLive: false,
+    fetchedAt: 0,
     observedIso: null,
     hourly: [
       { label: "Now", hour24: 23, tempC: 21, windKmh: 8.3, precipProb: 0, type: "sunny" },
@@ -335,6 +342,7 @@ const dom = {
   o3Val: document.getElementById("o3Val"),
 
   citiesCount: document.getElementById("citiesCount"),
+  resetCitiesBtn: document.getElementById("resetCitiesBtn"),
   citiesGrid: document.getElementById("citiesGrid"),
 
   tempUnitSelect: document.getElementById("tempUnitSelect"),
@@ -382,6 +390,41 @@ function saveSavedCities() {
   } catch (_err) {
     // Keep running in memory.
   }
+}
+
+function saveLastCity(cityData) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.lastCity, JSON.stringify(cityData));
+  } catch (_err) {
+    // Ignore storage errors.
+  }
+}
+
+function loadLastCity() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.lastCity);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.name) return parsed;
+    }
+  } catch (_err) {
+    // Fallback to saved cities.
+  }
+  return null;
+}
+
+function isSameCity(a, b) {
+  if (!a || !b) return false;
+  if (a.key && b.key && a.key === b.key) return true;
+  if (
+    typeof a.lat === "number" &&
+    typeof b.lat === "number" &&
+    typeof a.lon === "number" &&
+    typeof b.lon === "number"
+  ) {
+    return Math.abs(a.lat - b.lat) < 0.05 && Math.abs(a.lon - b.lon) < 0.05;
+  }
+  return false;
 }
 
 function clamp(value, min, max) {
@@ -583,6 +626,7 @@ function renderHero(data) {
   dom.heroIcon.alt = asset.alt;
 
   dom.heroTemp.textContent = convertTemp(data.tempC);
+  dom.heroTemp.title = `Exact: ${state.prefs.tempUnit === "F" ? ((data.tempC * 9) / 5 + 32).toFixed(1) : Number(data.tempC).toFixed(1)}${unit}`;
   dom.heroUnit.textContent = unit;
   dom.heroRealFeel.textContent = `${convertTemp(data.realFeelC)}${unit}`;
   dom.heroDayTemp.textContent = `${convertTemp(data.highC)}°`;
@@ -613,7 +657,7 @@ function switchSavedCityByIndex(targetIndex, direction = 1, focusDot = false) {
   const city = state.savedCities[safeIndex];
   if (!city) return;
 
-  if (city.key === state.current.key && total === 1) {
+  if (isSameCity(city, state.current) && total === 1) {
     showStatus("Save another city (+) to switch with dots, arrow keys, or swipe.");
     return;
   }
@@ -640,7 +684,7 @@ function stepSavedCity(step, focusDot = false) {
     return;
   }
 
-  const currentIdx = state.savedCities.findIndex((c) => c.key === state.current.key);
+  const currentIdx = state.savedCities.findIndex((c) => isSameCity(c, state.current));
   let targetIdx;
   if (currentIdx === -1) {
     targetIdx = step > 0 ? 0 : total - 1;
@@ -653,11 +697,10 @@ function stepSavedCity(step, focusDot = false) {
 
 function renderCityDots() {
   dom.cityDots.textContent = "";
-  const activeKey = state.current.key;
-  const currentIdx = state.savedCities.findIndex((c) => c.key === activeKey);
+  const currentIdx = state.savedCities.findIndex((c) => isSameCity(c, state.current));
 
   state.savedCities.forEach((city, idx) => {
-    const isActive = city.key === activeKey;
+    const isActive = idx === currentIdx;
     const dot = document.createElement("button");
     dot.type = "button";
     dot.className = `dot${isActive ? " active" : ""}`;
@@ -943,7 +986,7 @@ function renderSavedCities() {
 
   state.savedCities.forEach((city) => {
     const asset = WEATHER_ASSETS[city.type] || WEATHER_ASSETS.sunny;
-    const isActive = city.key === state.current.key;
+    const isActive = isSameCity(city, state.current);
 
     const tile = document.createElement("article");
     tile.className = `city-tile${isActive ? " active-city" : ""}`;
@@ -1008,7 +1051,7 @@ function renderSavedCities() {
 }
 
 function updateAddCityButton() {
-  const isSaved = state.savedCities.some((c) => c.key === state.current.key);
+  const isSaved = state.savedCities.some((c) => isSameCity(c, state.current));
   dom.addCityBtn.textContent = isSaved ? "✓" : "+";
   dom.addCityBtn.classList.toggle("is-saved", isSaved);
   dom.addCityBtn.title = isSaved ? "City saved in watchlist" : "Save current city to watchlist";
@@ -1024,7 +1067,7 @@ function renderAdvisoryIfNeeded(data) {
 }
 
 function syncCurrentIntoSaved(data) {
-  const idx = state.savedCities.findIndex((c) => c.key === data.key);
+  const idx = state.savedCities.findIndex((c) => isSameCity(c, data));
   if (idx !== -1) {
     state.savedCities[idx] = { ...data };
     saveSavedCities();
@@ -1034,6 +1077,7 @@ function syncCurrentIntoSaved(data) {
 function renderDashboard(data, customStatus = null, statusTone = "info") {
   state.current = data;
   syncCurrentIntoSaved(data);
+  saveLastCity(data);
 
   renderHero(data);
   renderHourly(data);
@@ -1052,7 +1096,7 @@ function renderDashboard(data, customStatus = null, statusTone = "info") {
 
 function toggleSaveCurrentCity() {
   const current = state.current;
-  const existsIdx = state.savedCities.findIndex((c) => c.key === current.key);
+  const existsIdx = state.savedCities.findIndex((c) => isSameCity(c, current));
   if (existsIdx !== -1) {
     if (state.savedCities.length <= 1) {
       showStatus("Keep at least one city in Saved Locations.", "warning");
@@ -1075,6 +1119,16 @@ function toggleSaveCurrentCity() {
   showStatus(`Saved ${current.name} to your watchlist.`);
 }
 
+function resetSavedCities() {
+  state.savedCities = DEFAULT_SAVED_KEYS.map((key) => ({ ...SAMPLE_CITIES[key] }));
+  saveSavedCities();
+  renderCityDots();
+  renderSavedCities();
+  updateAddCityButton();
+  refreshSavedCitiesLive();
+  showStatus("Restored default saved locations.");
+}
+
 function removeSavedCity(cityKey) {
   if (state.savedCities.length <= 1) return;
   const removed = state.savedCities.find((c) => c.key === cityKey);
@@ -1088,7 +1142,7 @@ function removeSavedCity(cityKey) {
   }
 }
 
-async function fetchJson(url, timeoutMs = 7000, externalSignal = null) {
+async function fetchJson(url, timeoutMs = 10000, externalSignal = null) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -1103,7 +1157,7 @@ async function fetchJson(url, timeoutMs = 7000, externalSignal = null) {
   }
 
   try {
-    const res = await fetch(url, { signal: controller.signal });
+    const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
   } finally {
@@ -1187,6 +1241,8 @@ async function fetchLiveWeatherByCoords(lat, lon, cityName, label) {
     ].join(","),
     hourly: "temperature_2m,weather_code,wind_speed_10m,precipitation_probability",
     daily: "weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max",
+    models: "best_match",
+    cell_selection: "nearest",
     timezone: "auto",
     forecast_days: "5"
   });
@@ -1220,8 +1276,11 @@ async function fetchLiveWeatherByCoords(lat, lon, cityName, label) {
   const mapped = mapWmoToWeather(cur.weather_code, isDay);
 
   const currentIso = cur.time || hourly.time[0];
-  let startIdx = hourly.time.findIndex((t) => t >= currentIso);
-  if (startIdx < 0) startIdx = 0;
+  let curHourIdx = hourly.time.findIndex((t) => t >= currentIso);
+  if (curHourIdx < 0) curHourIdx = 0;
+
+  let nextHourIdx = hourly.time.findIndex((t) => t > currentIso);
+  if (nextHourIdx < 0) nextHourIdx = curHourIdx;
 
   const hourlySlots = [
     {
@@ -1229,13 +1288,13 @@ async function fetchLiveWeatherByCoords(lat, lon, cityName, label) {
       hour24: extractHour24(currentIso),
       tempC: cur.temperature_2m,
       windKmh: cur.wind_speed_10m,
-      precipProb: hourly.precipitation_probability?.[startIdx] ?? daily.precipitation_probability_max?.[0] ?? 0,
+      precipProb: hourly.precipitation_probability?.[curHourIdx] ?? daily.precipitation_probability_max?.[0] ?? 0,
       type: mapped.type
     }
   ];
 
   for (let i = 1; i < 7; i += 1) {
-    const idx = Math.min(startIdx + (i - 1) * 2, hourly.time.length - 1);
+    const idx = Math.min(nextHourIdx + (i - 1) * 2, hourly.time.length - 1);
     const slotMap = mapWmoToWeather(hourly.weather_code[idx], 1);
     hourlySlots.push({
       label: extractHHMM(hourly.time[idx]),
@@ -1247,14 +1306,17 @@ async function fetchLiveWeatherByCoords(lat, lon, cityName, label) {
     });
   }
 
+  const todayHighC = Math.max(daily.temperature_2m_max[0], cur.temperature_2m);
+  const todayLowC = Math.min(daily.temperature_2m_min[0], cur.temperature_2m);
+
   const forecast = daily.time.slice(0, 5).map((isoDate, idx) => {
     const dayMap = mapWmoToWeather(daily.weather_code[idx], 1);
     return {
       day: formatDayName(isoDate, idx),
       type: dayMap.type,
       condition: dayMap.condition,
-      lowC: daily.temperature_2m_min[idx],
-      highC: daily.temperature_2m_max[idx]
+      lowC: idx === 0 ? todayLowC : daily.temperature_2m_min[idx],
+      highC: idx === 0 ? todayHighC : daily.temperature_2m_max[idx]
     };
   });
 
@@ -1279,8 +1341,8 @@ async function fetchLiveWeatherByCoords(lat, lon, cityName, label) {
     lon,
     tempC: cur.temperature_2m,
     realFeelC: cur.apparent_temperature,
-    highC: daily.temperature_2m_max[0],
-    lowC: daily.temperature_2m_min[0],
+    highC: todayHighC,
+    lowC: todayLowC,
     type: mapped.type,
     condition: mapped.condition,
     isDay,
@@ -1298,6 +1360,7 @@ async function fetchLiveWeatherByCoords(lat, lon, cityName, label) {
     pm10: aqiData?.pm10 ?? 28,
     o3: aqiData?.ozone ?? 35,
     isLive: true,
+    fetchedAt: Date.now(),
     observedIso: currentIso,
     hourly: hourlySlots,
     forecast
@@ -1321,6 +1384,8 @@ async function refreshSavedCitiesLive() {
     longitude: citiesWithCoords.map((e) => e.lon).join(","),
     current: "temperature_2m,weather_code,is_day",
     daily: "temperature_2m_max,temperature_2m_min",
+    models: "best_match",
+    cell_selection: "nearest",
     timezone: "auto",
     forecast_days: "1"
   });
@@ -1337,17 +1402,21 @@ async function refreshSavedCitiesLive() {
       const existing = state.savedCities[target.idx];
       if (!existing) return;
 
+      const lowC = item.daily?.temperature_2m_min?.[0] ?? existing.lowC;
+      const highC = item.daily?.temperature_2m_max?.[0] ?? existing.highC;
+
       state.savedCities[target.idx] = {
         ...existing,
         lat: target.lat,
         lon: target.lon,
         tempC: item.current.temperature_2m,
-        lowC: item.daily?.temperature_2m_min?.[0] ?? existing.lowC,
-        highC: item.daily?.temperature_2m_max?.[0] ?? existing.highC,
+        lowC: Math.min(lowC, item.current.temperature_2m),
+        highC: Math.max(highC, item.current.temperature_2m),
         type: mapped.type,
         condition: mapped.condition,
         isDay: item.current.is_day ?? existing.isDay,
-        isLive: true
+        isLive: true,
+        fetchedAt: Date.now()
       };
     });
 
@@ -1364,8 +1433,14 @@ async function loadCityByCoords(lat, lon, cityName, label, cachedFallback = null
   const displayName = cityName === "__AUTO__" ? "your current location" : cityName;
   setRefreshing(true);
 
-  if (cachedFallback) {
-    renderDashboard({ ...cachedFallback, isLive: false }, `Fetching live Open-Meteo data for ${displayName}...`);
+  const isFreshCache =
+    cachedFallback &&
+    cachedFallback.isLive &&
+    typeof cachedFallback.fetchedAt === "number" &&
+    Date.now() - cachedFallback.fetchedAt < 15 * 60 * 1000;
+
+  if (isFreshCache) {
+    renderDashboard(cachedFallback, `Refreshing live Open-Meteo data for ${displayName}...`);
   } else {
     showStatus(`Fetching live Open-Meteo weather for ${displayName}...`);
   }
@@ -1404,7 +1479,12 @@ async function loadCityWeather(cityQuery, cachedFallback = null) {
 
   closeSuggestions();
   const lower = trimmed.toLowerCase();
-  const localSample = cachedFallback || SAMPLE_CITIES[lower] || state.savedCities.find((c) => c.key === lower);
+  const normalizedBase = lower.split(",")[0].trim();
+  const localSample =
+    cachedFallback ||
+    SAMPLE_CITIES[lower] ||
+    SAMPLE_CITIES[normalizedBase] ||
+    state.savedCities.find((c) => c.key === lower || c.key === normalizedBase);
 
   if (typeof localSample?.lat === "number" && typeof localSample?.lon === "number") {
     await loadCityByCoords(localSample.lat, localSample.lon, localSample.name, localSample.label, localSample);
@@ -1530,10 +1610,30 @@ async function fetchCitySuggestions(query) {
     });
     const data = await fetchJson(
       `${OPEN_METEO_URLS.geocoding}?${params.toString()}`,
-      5000,
+      6000,
       state.geoAbortController.signal
     );
-    renderSuggestions(data.results || []);
+    const remoteResults = data.results || [];
+    const qLower = query.toLowerCase();
+    const localMatches = Object.values(SAMPLE_CITIES)
+      .filter((c) => c.name.toLowerCase().startsWith(qLower))
+      .map((c) => ({
+        name: c.name,
+        admin1: c.admin1 || "",
+        country: c.country || "India",
+        latitude: c.lat,
+        longitude: c.lon
+      }))
+      .filter(
+        (localPlace) =>
+          !remoteResults.some(
+            (r) =>
+              Math.abs(r.latitude - localPlace.latitude) < 0.08 &&
+              Math.abs(r.longitude - localPlace.longitude) < 0.08
+          )
+      );
+
+    renderSuggestions([...localMatches, ...remoteResults].slice(0, 6));
   } catch (err) {
     if (err.message !== "ABORTED" && err.name !== "AbortError") {
       closeSuggestions();
@@ -1706,6 +1806,7 @@ function bindEvents() {
   dom.refreshBtn?.addEventListener("click", handleManualRefresh);
   dom.locateBtn.addEventListener("click", handleCurrentLocation);
   dom.addCityBtn.addEventListener("click", toggleSaveCurrentCity);
+  dom.resetCitiesBtn?.addEventListener("click", resetSavedCities);
 
   dom.navPills.forEach((pill) => {
     pill.addEventListener("click", () => {
@@ -1713,6 +1814,27 @@ function bindEvents() {
       pill.classList.add("active");
     });
   });
+
+  if (typeof IntersectionObserver === "function" && dom.navPills.length > 0) {
+    const sections = ["overview", "hourly", "telemetry", "forecast", "cities", "settings"]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    if (sections.length > 0) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.find((e) => e.isIntersecting);
+          if (!visible) return;
+          const targetHref = `#${visible.target.id}`;
+          dom.navPills.forEach((pill) => {
+            pill.classList.toggle("active", pill.getAttribute("href") === targetHref);
+          });
+        },
+        { rootMargin: "-35% 0px -55% 0px", threshold: 0.01 }
+      );
+      sections.forEach((section) => observer.observe(section));
+    }
+  }
 
   dom.tempUnitSelect.addEventListener("change", () => {
     state.prefs.tempUnit = dom.tempUnitSelect.value;
@@ -1744,7 +1866,7 @@ function init() {
   syncPreferenceControls();
   bindEvents();
 
-  const initialCity = state.savedCities[0] || SAMPLE_CITIES.ahmedabad;
+  const initialCity = loadLastCity() || state.savedCities[0] || SAMPLE_CITIES.ahmedabad;
   if (typeof initialCity.lat === "number" && typeof initialCity.lon === "number") {
     loadCityByCoords(initialCity.lat, initialCity.lon, initialCity.name, initialCity.label, initialCity);
   } else {

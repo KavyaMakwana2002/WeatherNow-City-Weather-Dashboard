@@ -1063,6 +1063,31 @@ body {
 }
 
 /* Saved Cities Tiles */
+.cities-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-subtle {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.btn-subtle:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: var(--text-main);
+}
+
 .cities-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1146,6 +1171,7 @@ body[data-weather="rainy"] .sun-aura {
   justify-content: space-between;
   align-items: flex-start;
   gap: 8px;
+  padding-right: 18px;
 }
 
 .city-tile h3 {
@@ -1241,8 +1267,13 @@ select:focus-visible {
   .nav-links {
     order: 3;
     width: 100%;
-    justify-content: center;
+    justify-content: safe center;
     overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-links::-webkit-scrollbar {
+    display: none;
   }
 
   .bento-layout {
@@ -1261,18 +1292,36 @@ select:focus-visible {
 
   .top-nav {
     position: static;
+    padding: 12px 14px;
+  }
+
+  .nav-links {
+    justify-content: flex-start;
   }
 
   .header-actions {
     width: 100%;
+    flex-wrap: wrap;
   }
 
   .search-container {
-    flex: 1;
+    flex: 1 1 180px;
+    min-width: 0;
   }
 
   .search-bar {
     width: 100%;
+    min-width: 0;
+  }
+
+  .search-suggestions {
+    min-width: 0;
+  }
+
+  .hero-card,
+  .panel,
+  .settings-panel {
+    padding: 18px;
   }
 
   .hero-top {
@@ -1281,7 +1330,21 @@ select:focus-visible {
   }
 
   .hourly-track {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 10px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .hourly-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hour-card {
+    flex: 0 0 94px;
+    scroll-snap-align: start;
   }
 
   .hourly-curve {
@@ -1298,10 +1361,6 @@ select:focus-visible {
 }
 
 @media (max-width: 480px) {
-  .hourly-track {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .cities-grid {
     grid-template-columns: 1fr;
   }

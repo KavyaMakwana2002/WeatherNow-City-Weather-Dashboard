@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="WeatherNow — Responsive city weather dashboard powered by Open-Meteo live forecasts, air quality index, hourly trends, and saved cities." />
+  <meta name="theme-color" content="#090e1c" />
+  <link rel="icon" type="image/png" href="images/sunny.png" />
   <title>WeatherNow — Atmospheric Weather Dashboard</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -466,7 +469,10 @@
               <span class="panel-kicker">Multi-City Watchlist</span>
               <h2>Saved Locations</h2>
             </div>
-            <span id="citiesCount" class="panel-meta">4 Pinned</span>
+            <div class="cities-head-actions">
+              <span id="citiesCount" class="panel-meta">4 Pinned</span>
+              <button type="button" id="resetCitiesBtn" class="btn-subtle" title="Restore default cities">Reset</button>
+            </div>
           </div>
 
           <div id="citiesGrid" class="cities-grid">
@@ -570,7 +576,7 @@
 
     <footer class="site-footer">
       <span>WeatherNow · Atmospheric Forecast Dashboard</span>
-      <span>Week 3 — Live Open-Meteo API &amp; Air Quality</span>
+      <span>Live Data via Open-Meteo API · Built with HTML, CSS &amp; JS</span>
     </footer>
   </div>
 
